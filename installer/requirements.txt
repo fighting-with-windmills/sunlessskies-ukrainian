@@ -1,0 +1,5 @@
+# Runtime dependencies bundled into the installer.
+# Development-only packages (fonttools, freetype-py) are listed in the root
+# requirements.txt and are not needed to patch the game.
+UnityPy==1.25.4
+TypeTreeGeneratorAPI==0.0.10

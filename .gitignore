@@ -1,0 +1,55 @@
+# The repository may live next to a game installation: ignore the game and
+# publish only the localization sources.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/LICENSE-TRANSLATION
+!/NOTICE.md
+!/requirements.txt
+!/run.cmd
+!/install.cmd
+!/restore.cmd
+!/skies_tool.py
+!/tools/
+!/installer/
+!/build/
+!/translations/
+!/tests/
+!/docs/
+!/.github/
+
+# Local game data / extracted content (copyrighted; never publish)
+/content/
+/test_out/
+/csv_texts/
+/work/
+/_uk_backup/
+*.uk_backup
+
+# Build output
+/dist/
+/build/.cache/
+__pycache__/
+*.py[cod]
+*.log
+
+# Local environment
+/.venv/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+*.user
+
+# Editor / test caches
+*.tmp
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+

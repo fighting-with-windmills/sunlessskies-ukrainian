@@ -1,0 +1,47 @@
+{"key":"settings:Setting#106556.Personae[Persona#8596].Persona#8596.Description","hash":"de39c419d8df5fcd1f4105d505a2071be655a05744689c1b0b5bc350f913bd7d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Стандартна персона AlgernonBaroque"}
+{"key":"settings:Setting#106556.Personae[Persona#8596].Persona#8596.Name","hash":"de39c419d8df5fcd1f4105d505a2071be655a05744689c1b0b5bc350f913bd7d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Стандартна персона AlgernonBaroque"}
+{"key":"settings:Setting#106556.Personae[Persona#9563].Persona#9563.Description","hash":"6f3dadef6063c647323cce234935ba47373bdb3c27776546aa251aa3de123916","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Друга персона AlgernonBaroque"}
+{"key":"settings:Setting#106556.Personae[Persona#9563].Persona#9563.Name","hash":"d4af5e8e16b8a9b60342d5515bea410bf42636807aa7a3646bb3ab0123e73e84","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Навчальна персона"}
+{"key":"settings:Setting#106556.StartingArea.Area#109048.Description","hash":"6c53714d8be839b18edf7a52dd42c62acdb97398c65d4110c528bf8d7f610965","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Верхнє Дикопілля! Де палають зорі, стогнуть вітри, а тумани пливуть рваними пасмами. Тут оселилися сонця, а тепер і лондонці — вони будують нове життя серед темряви."}
+{"key":"settings:Setting#106556.StartingArea.Area#109048.Name","hash":"b053a5107aa04e60369724bfb5451fd96da07b7d4c570b610cb11dadb94ff1eb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Небо"}
+{"key":"settings:Setting#106556.StartingDomicile.Domicile#8580.Name","hash":"dc9860c7243bbb548f8a87ff0b4453dfbbf6cffeb264524cf7ffb534de4cbe75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Стандартний доміциль AlgernonBaroque"}
+{"key":"settings:Setting#106556.StartingDomicile.Domicile#8580.Description","hash":"dc9860c7243bbb548f8a87ff0b4453dfbbf6cffeb264524cf7ffb534de4cbe75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Стандартний доміциль AlgernonBaroque"}
+{"key":"settings:Setting#106556.Name","hash":"017717999487e3017a78831cf8608d71ef9ff66fb5d4bbd9abb6d29d50d4577d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Стандартний світ AlgernonBaroque"}
+{"key":"settings:Setting#106648.Name","hash":"7281bec080e826f1e3079e47107bad7d974b72c55a63b41c4b3d144bf078f2f8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Титанія"}
+{"key":"settings:Setting#106649.Name","hash":"7f1ed2b18ce706f87c091f5e72cb7bfacc0fd600a298362934678835e469498b","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Природний заповідник L&S"}
+{"key":"settings:Setting#106650.Name","hash":"19ad65c9350b718055a98c28f07f97ce376e245c1c320010e352e507c65925e5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Новий Вінчестер"}
+{"key":"settings:Setting#106651.Name","hash":"2c3823e4458e564bd7736286b49c519058d2ccd21e2e9b7130a8d0078494ecb8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Карільйон"}
+{"key":"settings:Setting#106652.Name","hash":"b257ace7c9de8617526f78e2ad3278aea842cc9bc7cc9dabe788570bfa494fe5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Порт-Ейвон"}
+{"key":"settings:Setting#106653.Name","hash":"04d815e4654930aad0b573a0e5901e30aa2932008dc6d1cd70960b4553e3ef66","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Блідий ліс"}
+{"key":"settings:Setting#106654.Name","hash":"e858486d3c5073bd3cbf1df20add5744f27f2137f0721aacbf37b1063716af8b","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Неймовірний цирк Полміра і Пленті"}
+{"key":"settings:Setting#106655.Name","hash":"6b30c74d15f130cccb1440a28f4e44ebf787571d7c65e99af48c8c679ade9614","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Люструм"}
+{"key":"settings:Setting#106656.Name","hash":"8b2eebebbf8f7f1283bd150a878559ba4583186456f39f02aea610f5d073f800","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Порт-Проспер"}
+{"key":"settings:Setting#106657.Name","hash":"9acc9338791bfc9a697c0875ba8cedcbd3b1c14869d4d5903197d16c5007fe16","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Передній Двір"}
+{"key":"settings:Setting#106658.Name","hash":"60e0657c1ca1e59a8f22ae99f93a9d094d7e1140b1161c335dd868a9283bd9a6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Малий Гібрас"}
+{"key":"settings:Setting#106659.Name","hash":"25f565d403641d261a767822779dbdbd69c5dbc126e74dcc50b6653d9f86ae0c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Пограниччя"}
+{"key":"settings:Setting#106858.Name","hash":"f0a83e72b6efe6ad81a4016de0ad6ffb04276117f1f425557640a1079ca45a68","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Верхнє Дикопілля"}
+{"key":"settings:Setting#107012.Name","hash":"ecc0e7dc084f141b29479058967d0bc07dee25d9690a98ee4e6fdad5168274d7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Лондон"}
+{"key":"settings:Setting#107013.Name","hash":"ae0cf4bcb560ea66be03fe5835111c098f318f236c93e9c354bdd6a44f75a712","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Найясніший Мавзолей"}
+{"key":"settings:Setting#107014.Name","hash":"35d119759f97ed6890bd29ece87747bbff0fb679426923fc7b6da4b652d4ad8e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Летючий Парламент"}
+{"key":"settings:Setting#107015.Name","hash":"e8af7f61e59f6adb3f2b1c7a6b886b0647db8b3268cb43aaa8a1c6f7feaef962","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Жаданий Обрій"}
+{"key":"settings:Setting#107016.Name","hash":"cacc90461928a5430d908208f682caafb89461a3cb0d350fe66f6ffd095acf12","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Робочий Світ Брабазона"}
+{"key":"settings:Setting#107017.Name","hash":"7f0ee2d2d00f528dd9de3b02a857f953245c679c481cbe70328f50c646b8fc87","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Емпірей Орла"}
+{"key":"settings:Setting#107018.Name","hash":"29794af800e703912e853efec795ded22a688fe8c1ab36b558deccc84c6dc979","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Завідне Сонце"}
+{"key":"settings:Setting#107019.Name","hash":"a7dc50c2802bd62ef2b5f411fa5058054c35044f77948c7319814f3d7f6ac5c5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ворлбері-над-Морем"}
+{"key":"settings:Setting#107020.Name","hash":"efc9602a397aa8ad1c00a19d0ce0a4c8f9f1c827a2b02bfba6560ecb938f32be","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Пердуранс"}
+{"key":"settings:Setting#107158.Name","hash":"2fd68648d7a4f77ed4563f05b8f7dcb62ef4bea9eed5933d8da18dcd5abd93e8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Маскарад Напівсвітла"}
+{"key":"settings:Setting#107174.Name","hash":"70b9b579b761feec0f2141106ea02defb2702d64996c69f3251d58c6381198b9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
+{"key":"settings:Setting#107259.Name","hash":"fd92d952db92eff57586865ef7b6ae62897642d1abedbe203d56e2d4ced964ed","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Пан"}
+{"key":"settings:Setting#107260.Name","hash":"ff7a0f33d1fcb6395aa0266081d082ef3853efcb35eba5c3cb6df71f45f79431","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Піранезі"}
+{"key":"settings:Setting#107261.Name","hash":"bbdf6f215125d6537ae84f78a29032e22e915dd9771aba6676aab6659c6a8b52","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Дім Жезлів і Ланцюгів"}
+{"key":"settings:Setting#107262.Name","hash":"d0a6be0dbb58cbe910b9d0449f5ef708ff641e18eef3a36d039be8e1c6364b19","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Кадуцей"}
+{"key":"settings:Setting#107263.Name","hash":"e38eaa858a62cdd6c39e32df6d91ef7f034a624e5ae7796c9632a28d7c8fd1a7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ахліс"}
+{"key":"settings:Setting#107264.Name","hash":"357090b8dae1002771848820d6234cffc689092d941e1f76329de038b63ecc26","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ленглі-Голл"}
+{"key":"settings:Setting#107316.Name","hash":"7794a4d5dc4c6024103a95a7da66a0e2a0394ae3409aec21dbf463ffa6ce1246","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Королівське товариство"}
+{"key":"settings:Setting#107743.Name","hash":"650b97759f89dc364aa866e13408adb4986014fb8e27299ef7c45f30565e7bb3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Небесний Барнет"}
+{"key":"settings:Setting#107744.Name","hash":"f0852db9eb87f94dc65690688f71e251db2942345b4af145dca6cd42981f8314","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Кузня Душ"}
+{"key":"settings:Setting#107745.Name","hash":"12a8536af53643b1a868956ea8bef2493424e57322f14ce24b24eb5e4a65996e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Біла криниця"}
+{"key":"settings:Setting#107746.Name","hash":"32470b67798672a28738ce68e053306acd049df2e554de2b93afedefeeedcc42","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Брама Смерті"}
+{"key":"settings:Setting#107889.Name","hash":"09c65b3462cb22fe608e04b4fd0ec33ad05481c6da1ff251e01953ea808d2698","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Джентльмени"}
+{"key":"settings:Setting#107890.Name","hash":"17e77bb0955365bbac4dcbe0f13fd6920714ca163cf2dcaaf5c827bad84254d2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Дотепність і оцет"}
+{"key":"settings:Setting#107927.Name","hash":"3e514287244f3c5d1502234dc23aa4a3e223bfebfd59e47e4f900d22d5dd6014","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Сходи до моря"}

@@ -1,0 +1,16 @@
+# Fully pinned runtime closure for the bundled installer.
+# Installed with `--no-deps`; tpk_ar is pure Python and is installed
+# separately by build/build-installer.ps1.
+lz4==4.4.5
+brotli==1.2.1
+pillow==13.0.0
+texture2ddecoder==1.0.6
+etcpak==0.9.15
+astc-encoder-py==0.1.12
+archspec==0.2.8
+fmod_toolkit==0.1.3
+pyfmodex==0.7.2
+fsspec==2026.9.0
+attrs==26.1.0
+UnityPy==1.25.4
+TypeTreeGeneratorAPI==0.0.10

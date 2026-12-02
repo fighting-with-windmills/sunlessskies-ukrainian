@@ -1,0 +1,189 @@
+name: Build installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write        # only used by the release step on tags
+    env:
+      PYTHONIOENCODING: utf-8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache the embeddable runtime
+        uses: actions/cache@v6
+        with:
+          path: dist/.cache/python-*-embed-amd64.zip
+          key: python-embed-${{ runner.os }}-${{ hashFiles('build/build-installer.ps1') }}
+          restore-keys: |
+            python-embed-${{ runner.os }}-
+
+      - name: Compile the Python tools
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem tools\*.py, installer\*.py | ForEach-Object { $_.FullName })
+          python -m py_compile @files
+          if ($LASTEXITCODE -ne 0) { throw "py_compile failed" }
+
+      - name: Validate the translation files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(Get-ChildItem "translations\uk\*.jsonl" -ErrorAction SilentlyContinue)
+          if ($files.Count -eq 0) {
+            if ($env:GITHUB_REF_TYPE -eq "tag") {
+              throw "No translation files in translations/uk; refusing to publish a release."
+            }
+            Write-Warning "No translation files yet; the archive will not contain a localization."
+            exit 0
+          }
+
+          $keys = @{}
+          $translated = 0
+          $empty = 0
+          foreach ($file in $files) {
+            $lineNumber = 0
+            foreach ($line in Get-Content $file.FullName -Encoding UTF8) {
+              $lineNumber++
+              if (-not $line.Trim()) { continue }
+              try {
+                $entry = $line | ConvertFrom-Json
+              } catch {
+                throw "$($file.Name):${lineNumber}: invalid JSON"
+              }
+              if (-not $entry.key -or $entry.key -isnot [string]) {
+                throw "$($file.Name):${lineNumber}: missing key"
+              }
+              if ($keys.ContainsKey($entry.key)) {
+                throw "$($file.Name):${lineNumber}: duplicate key $($entry.key)"
+              }
+              $keys[$entry.key] = $true
+              if ($entry.PSObject.Properties.Name -contains "en") {
+                throw "$($file.Name):${lineNumber}: English source must not be committed"
+              }
+              if ($entry.PSObject.Properties.Name -notcontains "uk") {
+                throw "$($file.Name):${lineNumber}: missing uk field"
+              }
+              if ($entry.uk -isnot [string]) {
+                throw "$($file.Name):${lineNumber}: uk must be a string"
+              }
+              if ($entry.uk.Trim()) { $translated++ } else { $empty++ }
+            }
+          }
+          Write-Host "JSONL OK: $($files.Count) files, $($keys.Count) keys, $translated translated, $empty untranslated"
+
+      - name: Build the installer archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $version = $env:GITHUB_REF_NAME
+          } else {
+            $version = "dev-" + $env:GITHUB_SHA.Substring(0, 7)
+          }
+          .\build\build-installer.ps1 -Version $version
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "ZIP=dist\SunlessSkiesUkrainian-$version.zip" >> $env:GITHUB_ENV
+
+      - name: Check the checksum file
+        shell: pwsh
+        run: |
+          $expected = ((Get-Content "$env:ZIP.sha256") -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash $env:ZIP -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -ne $actual) {
+            throw "The .sha256 file does not match the archive"
+          }
+          Write-Host "SHA256 $actual"
+
+      - name: Smoke test the packaged installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          if (Test-Path "dist\smoke") { Remove-Item "dist\smoke" -Recurse -Force }
+          Expand-Archive -Path $env:ZIP -DestinationPath "dist\smoke" -Force
+          $root = (Get-ChildItem "dist\smoke" -Recurse -Filter "install.cmd" | Select-Object -First 1).DirectoryName
+          Write-Host "Archive root: $root"
+
+          # The archive must never contain game data.
+          $leaks = @(Get-ChildItem $root -Recurse -File | Where-Object {
+            $_.Extension -in ".assets", ".bytes", ".resS", ".bundle" -or
+            $_.Name -eq "Assembly-CSharp.dll"
+          })
+          if ($leaks.Count -gt 0) {
+            throw "Game files found in the archive: $($leaks.FullName -join ', ')"
+          }
+
+          & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); import UnityPy, TypeTreeGeneratorAPI; from tools import core; print('tools OK')"
+          if ($LASTEXITCODE -ne 0) { throw "The bundled runtime cannot import its dependencies" }
+
+          & "$root\runtime\python.exe" "$root\app\installer\install.py" --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "install.py --help failed" }
+
+          # A missing game folder must fail fast with exit code 2.
+          & "$root\runtime\python.exe" "$root\app\installer\install.py" --game-dir "$env:TEMP\no-such-sunless-game" --no-prompt --yes
+          $code = $LASTEXITCODE
+          if ($code -ne 2) { throw "expected exit code 2, got $code" }
+
+          # GitHub Actions ends every pwsh step with `exit $LASTEXITCODE`, so a
+          # deliberately non-zero exit code would fail the job. Clear it.
+          $global:LASTEXITCODE = 0
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: SunlessSkiesUkrainian
+          path: |
+            dist/SunlessSkiesUkrainian-*.zip
+            dist/SunlessSkiesUkrainian-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Native stderr must never become a terminating error here.
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = $env:GITHUB_REF_NAME
+          $files = @(
+            $env:ZIP,
+            "$env:ZIP.sha256"
+          )
+
+          gh release view $tag 2>$null | Out-Null
+          $exists = ($LASTEXITCODE -eq 0)
+          if ($exists) {
+            Write-Host "Release $tag exists, replacing the assets"
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files `
+              --title "Українська локалізація $tag" `
+              --notes-file ".github\release-notes.md"
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release failed" }

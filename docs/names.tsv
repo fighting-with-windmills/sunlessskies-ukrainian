@@ -1,0 +1,392 @@
+# Канонічні українські форми власних назв гри.
+# en<TAB>uk. Використовується промптом перекладу та перевіркою tools/qa.py.
+# Кораблі (HML/UCE) умисно не включені: у v1 вони лишаються латиницею.
+Abraham's Engineering	Інженерна майстерня Абрагама
+Achlys	Ахліс
+Achyls	Ахліс
+Albert's Idyll	Ідилія Альберта
+Albion	Альбіон
+All That Remains	Усе, що лишилося
+Avid Horizon	Жаданий Обрій
+Beatrice's Beatifications	Беатрисині беатифікації
+Beatrice's Exchange	Біржа Беатриси
+Below Stairs	Під сходами
+Black Rod's Boutique	Бутик Чорного Жезла
+Bloom Bower	Альтанка Цвітіння
+Brabazon Workworld	Робочий Світ Брабазона
+Caduceus	Кадуцей
+Capability's Inquest	Розслідування Кепебіліті
+Carillon	Карільйон
+Carillon Centre	Центр Карільйона
+Combat Arena Engineyard	Локомотивна майстерня бойової арени
+Combat Arena Equipment Store	Крамниця спорядження бойової арени
+Company House	Будинок компанії
+Cromwell's Gate	Брама Кромвеля
+Crown & Misery Co. Yards	Верфі «Корона і Страждання»
+Daedalian Engineering	Майстерня Дедала
+Death's Door	Брама Смерті
+Eagle's Empyrean	Емпірей Орла
+Eleutheria	Елевтерія
+Engine Provisions	Припаси для паротяга
+Free Winchester Bazaar	Вільний базар Вінчестера
+Fullbright's Necessaries	Крамниця необхідного Фулбрайта
+Gremory's	У Греморі
+Heart-Catcher Gardens	Сади Серцеловів
+Her Majesty's Emporium	Емпоріум Її Величності
+House of Rods and Chains	Дім Жезлів і Ланцюгів
+Hybras	Гібрас
+Illuminated Engineering	Осяяна майстерня
+Jervaise's Rest	Прихисток Жервеза
+Juxta-Mare Market	Ринок Юкста-Мер
+King's Idyll Station	Станція Королівської Ідилії
+L&S Loading Bay	Вантажний майданчик L&S
+L&S Nature Reserve	Природний заповідник L&S
+Langley Hall	Ленглі-Голл
+Leadbeater & Stainrod Nature Reserve	Природний заповідник Лідбітер і Стейнрод
+Limbo	Лімбо
+Little Hybras	Малий Гібрас
+Little Niceties	Маленькі приємності
+London	Лондон
+Lustrum	Люструм
+Magdalene's House of Small Comfort	Дім Малого Затишку Магдалени
+Memorabilia	Пам’ятні речі
+Midnight Lumberyard	Опівнічна лісопильня
+Mme. Lumière's	У мадам Лум'єр
+Nell's Tower	Вежа Нелл
+Nelson's Emporium	Крамниця Нельсона
+New Winchester	Новий Вінчестер
+New Winchester Market	Ринок Нового Вінчестера
+Nightingale Engine Yard	Локомотивна майстерня «Соловей»
+Palace Pier	Палацовий пірс
+Pan	Пан
+Perdurance	Пердуранс
+Petal Fall	Падіння Пелюсток
+Pilgrim's Progress	Прогрес пілігрима
+Piranesi	Піранезі
+Polmear & Plenty's Inconceivable Circus	Неймовірний цирк Полміра і Пленті
+Polmear and Plenty's Inconceivable Circus	Неймовірний цирк Полміра і Пленті
+Port Avon	Порт-Ейвон
+Port Avon Dock	Док Порт-Ейвона
+Port Prosper	Порт-Проспер
+Port Prosper Arcade	Аркада Порт-Проспера
+Portsmouth Engine Yard	Локомотивна майстерня Портсмута
+Portsmouth House	Портсмут-хаус
+Posy Park	Парк Позі
+Prospector's Quarter	Квартал золотошукачів
+Queen's Cross Station	Станція Квінз-Крос
+Ravenscourt & Stamford	Рейвенскорт і Стемфорд
+Ravenscourt & Stamford Outpost	Форпост Рейвенскорт і Стемфорд
+Requisitions	Замовлення
+Sharma & Sons	Шарма і сини
+Sky Barnet	Небесний Барнет
+Skyfarer's Supplies	Припаси небесного мандрівника
+Spitalfields Market	Ринок Спіталфілдс
+St Dominic's Augmentations	Аугментації Святого Домініка
+St Dominic's Station	Станція Святого Домініка
+Steam & Sapphire Yards	Верфі «Пара і Сапфір»
+Summerset Camp	Табір Саммерсет
+Sunspur	Санспер
+Sweet Jane's Supplies	Припаси Солодкої Джейн
+Sweet Jane's Trading Post	Торговий пост Солодкої Джейн
+The Airy	Повітряний
+The Antechamber	Передпокій
+The Big Top Shop	Крамниця Великого Шапіто
+The Bit Between	Міжпростір
+The Blue Heaven Arsenal	Арсенал Блакитного Неба
+The Blue Kingdom	Блакитне Царство
+The Brazen Brigade	Бронзова Бригада
+The Brendan	Брендан
+The Bursary of Souls	Скарбниця Душ
+The Butler's Discretion	На розсуд дворецького
+The Carapace	Панцир
+The Catafalque	Катафалк
+The Claim Fields	Клеймові поля
+The Cloakroom	Гардеробна
+The Clockwork Sun	Завідне Сонце
+The Construction Fund	Будівельний фонд
+The Cyclopean Ruins	Циклопічні Руїни
+The Darkling Caverns	Темні Печери
+The Decommissary	Декомісійна крамниця
+The Deepwood	Глибокий Ліс
+The Dome of the Rose	Купол Троянди
+The Empyrean	Емпірей
+The Floating Parliament	Летючий Парламент
+The Forecourt	Передній Двір
+The Forest's Edge	Край Лісу
+The Forge of Souls	Кузня Душ
+The Gentlemen	Джентльмени
+The Half-Light Masque	Маскарад Напівсвітла
+The High Wilderness	Верхнє Дикопілля
+The Home Office	Міністерство внутрішніх справ
+The House of Days	Дім Днів
+The House of Rods and Chains	Дім Жезлів і Ланцюгів
+The House of Small Comfort	Дім Малого Затишку
+The Hungry Traveller	Голодний мандрівник
+The Inscribed Tinkerer	Майстер із гравіювання
+The Khan's Palace	Палац хана
+The Labour Exchange	Біржа праці
+The Lane of Lions and Unicorns	Провулок Левів і Єдинорогів
+The Last Autumnal Slope	Останній осінній схил
+The Little Orchard	Маленький фруктовий сад
+The Lyceum	Ліцей
+The Midnight Rose	Опівнічна троянда
+The Ministries	Міністерства
+The Most Serene Mausoeum	Найясніший Мавзолей
+The Most Serene Mausoleum	Найясніший Мавзолей
+The Nave	Неф
+The Needful Emporium	Крамниця всього потрібного
+The New Big Top Shop	Крамниця нового циркового шапіто
+The Night Market	Нічний ринок
+The Niobe Seclusion	Усамітнення Ніоби
+The Nowhere Inn	Заїзд «Нізвідки»
+The Old Abernathy House	Старий дім Абернаті
+The Old Storehouse	Старий склад
+The Palewood	Блідий ліс
+The Palewood Arboretum	Дендрарій Блідого лісу
+The Quiet Sea	Тихе море
+The Rag–and–Bone	Ганчір’я і кістки
+The Reach	Пограниччя
+The Regent's Grave	Могила регента
+The Researcher's Friend	Друг дослідника
+The Rochester Club	Рочестерський клуб
+The Royal Society	Королівське товариство
+The Rubbery Souk	Ринок Гумових
+The Sapphire'd Souk	Сапфіровий ринок
+The Shadow of the Sun	Тінь Сонця
+The Sky	Небо
+The Skyfaring Supplier	Постачальник небесних мандрівників
+The Stair to the Sea	Сходи до моря
+The Stone-Faced Court	Двір кам'яних облич
+The Toll-Tower	Вежа мита
+The Traveler's Return	Повернення мандрівника
+The Turret	Башточка
+The Venturer's Request	Прохання шукача пригод
+The Village Green	Сільська галявина
+The Visitor's Emporium	Крамниця відвідувачів
+The White Well	Біла криниця
+Titania	Титанія
+Trade with the Chaplains	Торгівля з капеланами
+Trade with the Devils	Торгівля з дияволами
+Trade with the Locals	Торгівля з місцевими
+Traitor's Wood	Ліс зрадника
+Trinity's Hoarding	Скарбниця Трійці
+Valentine Square	Валентайн-сквер
+Victoria Market	Ринок Вікторії
+Victory Hall	Зала Перемоги
+Wellmouth	Велмут
+Where the pipes do call	Де кличуть труби
+Winter's Reside	Зимова оселя
+Wit & Vinegar	Дотепність і оцет
+Wit & Vinegar Lumber Co.	Лісопильна компанія «Дотепність і оцет»
+Wolvesey Engine Yard	Локомотивна майстерня Вулсі
+Wolvesey Station	Станція Вулсі
+Worlebury-juxta-Mare	Ворлбері-над-Морем
+HML	ПЇВ
+UCE	ННП
+Pride of London	Гордість Лондона
+Starling House	Дім Старлінга
+UNSEEN	НЕЗРИМЕ
+Airs of On World	Віяння Світу
+Chorea Machabaeorum	Хорея Махабеорум
+Liberator	Визволитель
+Antedeceased	Допокійний
+Pansekritis	Пансекрітіс
+December	Грудень
+Testament of the Feather	Заповіт Пера
+Testaments of the Feather	Заповіти Пера
+Berrenger	Берренджер
+Isery	Ізері
+Parzifal	Парцифаль
+Orphean	Орфей
+Windward	Віндворд
+Ratbite	Ретбайт
+Ozymandias	Озімандій
+Rochester	Рочестер
+Barleycorn	Барлікорн
+Azazel	Азазель
+Cinders	Циндерс
+Quivers	Квіверс
+Brabazon	Брабазон
+Mistress Fathom	Пані Фатом
+House of Rods & Chains	Дім Жезлів і Ланцюгів
+St. Anthony's Lighthouse	Маяк Святого Антонія
+Hostrop	Гостроп
+Chorea	Хорея
+Machabaeorum	Махабеорум
+Empyrean	Емпірей
+Cotterell	Коттерелл
+Hathersage	Гатерсейдж
+Storridges	Сторріджес
+Hallidges	Галліджес
+Corncrake House	Дім Деркача
+Spire of Inches	Шпиль Дюймів
+Boatman	Човняр
+Rose-Binder	Плетильник Троянд
+Rose-Binders	Плетильники Троянд
+Caminus Yards	Верфі Камінуса
+The Falchion Bridge	Міст Фальшіона
+Percy Blythe	Персі Блайт
+Percy	Персі
+Charlotte Guest	Шарлотта Гест
+Charlotte	Шарлотта
+Magdalene's	Магдалени
+Deep	Глибина
+Peppercorn	Пепперкорн
+Mallow and Marblecroft	Меллоу і Марблкрофт
+Mallow	Меллоу
+Marblecroft	Марблкрофт
+Masked Citizen	Громадянин у масці
+Bedevilled Didact	Одержимий Повчальник
+Plucky Baroness	Відважна Баронеса
+Speculo	Спекуло
+Miraculum	Міракулум
+Axile	Аксіль
+Shangtu	Шанту
+Leadbeater & Stainrod	Лідбітер і Стейнрод
+Leadbeater	Лідбітер
+Stainrod	Стейнрод
+Polmear & Plenty	Полмір і Пленті
+Polmear	Полмір
+Plenty	Пленті
+Strithers	Стрітерс
+February	Лютий
+Carmilla	Кармілла
+Beleth	Белет
+Horologion	Горологіон
+Pennyroyal	Пенніройал
+Jubilee Road	Ювілейна дорога
+Nightingale	Найтінгейл
+Ovoo	Овоо
+MacQuarry & Son	Маккуоррі і син
+MacQuarry	Маккуоррі
+Belphoebe's Salon	Салон Бельфіби
+Puck's Corner	Куточок Пака
+White Well	Біла криниця
+Veilgarden	Вейлгарден
+Ladybones Road	Ледібоунс-роуд
+Signora Zenobia	Синьйора Зенобія
+Zenobia	Зенобія
+Ringbreaker	Кільцелам
+Whitlock	Вітлок
+JACOB	ДЖЕЙКОБ
+The Great Peppercorn	Великий Пепперкорн
+Mr Pennies	містер Пенніс
+Meg	Мег
+Scorn Fluke	Скорн Флюк
+Minute to Midnight	Хвилина до Півночі
+Spatchcocker	Спатчкокер
+Spatchcock	Спатчкок
+Aeginae	Егіне
+Pennyroyal Blue	Пенніройал Блю
+Menagerie	Менажері
+Figaro	Фігаро
+Asmoday	Асмодей
+January	Січень
+Murgatroyd	Мерґатройд
+Pimpernel	Пімпернель
+Watchmaker's Hill	Пагорб Годинникарів
+Spite	Злоба
+Wolfstack	Вовчі Доки
+Little Nice	Мала Ніцца
+Heathcliffe	Гіткліф
+Pluto	Плутон
+Osiris	Осіріс
+Mme. Lumière	Мадам Люм’єр
+SIGRID	СІҐРІД
+Y Siaradwr Cymraeg	Валлійський Мовець
+Ta-ra-ra Boom-de-ay	Та-ра-ра бум-ді-ей!
+This Lime-Tree Bower my Prison	Ця липова альтанка — моя темниця
+Svartálfar	Свартальфи
+zee	зеє
+Zee	Зеє
+HOJOTOHO	ГОЙОТОГО
+HOJOHOTO	ГОЙОГОТО
+HOTOHOJO	ГОТОГОЙО
+WoW	СП
+Zubmariner	Підзеєплавець
+Vianne	Віанна
+Angel	Ангел
+The Britomart	«Бритомарт»
+Britomart	«Бритомарт»
+Erlking's Head	«Голова Ерлькенга»
+Langley House	Ленглі-хаус
+Sweet Jane	Солодка Джейн
+Wordsworth	Вордсворт
+Keats	Кітс
+Whitman	Вітмен
+Old Tom	Старий Том
+Worlebury	Ворлбері
+Wit and Vinegar Company	Компанія «Дотепність і оцет»
+Abernathy	Абернаті
+Albertine	Альбертін
+Blythe	Блайт
+Bodichon	Бодішон
+Bolade	Боладе
+Chan	Чан
+Cuddles	Кадлз
+Euryphaessa	Евріфесса
+Flynn	Флінн
+Fulchard	Фулчард
+Gardiner	Ґардінер
+Goneril	Гонеріль
+Guinevere	Ґвіневра
+Jack	Джек
+Jayanth	Джаянт
+Jones	Джонс
+Lamorak	Ламорак
+Lau	Лау
+Lockett	Локетт
+Lockwood	Локвуд
+Montresor	Монтрезор
+O'Connor	О’Коннор
+Oganah	Огана
+Paimon	Паймон
+Proserpina	Просерпіна
+Rossetti	Россетті
+Rowley	Роулі
+Ruffles	Раффлз
+Shaikh	Шейх
+Sigrid	Сіґрід
+Singh	Сінґх
+Smith	Сміт
+Welton	Велтон
+Wilma	Вілма
+Altani-Outrider	Алтані-Вершник
+Blackjape	Блекджейп
+Estranged	Відчужений
+Greyfields	Ґрейфілдс
+Hallidge	Галлідж
+Incorrigible	Невиправний
+Juxta-Mare	над-Морем
+Prosper	Проспер
+Resounding	Гучний
+Summerset	Саммерсет
+Toll-Tower	Вежа мита
+Visage	Обличчя
+Crown & Misery Company	«Корона і Страждання»
+Mighty Pen	Могутнє Перо
+Ante Meridium	Анте Меридіум
+Albertine Candle	Альбертін Кендл
+Randomiser	Жереб
+Reminder	Нагадування
+ALBRECHT	АЛЬБРЕХТ
+ANGEL	АНГЕЛ
+CHRISTOBEL	КРІСТОБЕЛЬ
+CINDERS	ЦИНДЕРС
+HUMPHREY	ГАМФРІ
+LUSTRUM	ЛЮСТРУМ
+PETRONELLA	ПЕТРОНЕЛЛА
+SEAMUS	ШЕЙМУС
+SEBASTIAN	СЕБАСТЬЯН
+VIANNE	ВІАННА
+WILMA	ВІЛМА
+GUINEVERE	ҐВІНЕВРА
+Azure	Азур
+Duskings	Сутінники
+Capability's	Кепебіліті
+Necropolis Line	Некропольна лінія
+Necropolis	Некрополь
+Senior	Старший
+New Street Line	Лінія Нью-стріт
+Capability's Cabins	Каюти Кепебіліті
+Horizon	Обрій

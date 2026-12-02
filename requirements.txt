@@ -1,0 +1,7 @@
+# Development tooling (used to build the installer and analyse the game).
+# The installed patcher only needs the runtime requirements in installer/requirements.txt.
+UnityPy==1.25.4
+TypeTreeGeneratorAPI==0.0.10
+fonttools==4.69.1
+freetype-py==2.5.1
+Pillow==13.0.0

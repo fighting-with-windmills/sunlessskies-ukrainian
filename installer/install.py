@@ -1,0 +1,397 @@
+"""Console installer for the Ukrainian localization of Sunless Skies.
+
+The distributed archive bundles CPython, UnityPy and the translation, so the
+target computer needs neither Python nor .NET. The installer patches the
+player's own game copy in place and keeps a backup next to it.
+
+    install.cmd                     patch the game found on this computer
+    install.cmd --game-dir DIR      use this game folder
+    install.cmd --check             dry run: show what would change
+    restore.cmd                     undo the localization
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+APP_DIR = HERE.parent
+DEFAULT_TRANSLATIONS = APP_DIR / "translations" / "uk"
+EXE_NAME = "Sunless Skies.exe"
+MIN_FREE_BYTES = 400 * 1024 * 1024
+
+# Allow both `python installer/install.py` and the bundled `app/installer` layout.
+for entry in (APP_DIR, HERE):
+    if str(entry) not in sys.path:
+        sys.path.insert(0, str(entry))
+
+import detect  # noqa: E402  (local module next to this file)
+from tools import core  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Console helpers
+
+
+def say(message: str = "") -> None:
+    print(message, flush=True)
+
+
+def header(title: str) -> None:
+    say()
+    say("=" * 64)
+    say(f"  {title}")
+    say("=" * 64)
+    say()
+
+
+def pause() -> None:
+    try:
+        input("Натисніть Enter, щоб закрити це вікно... ")
+    except (EOFError, KeyboardInterrupt):
+        pass
+
+
+def is_windows() -> bool:
+    return os.name == "nt"
+
+
+def is_admin() -> bool:
+    if not is_windows():
+        return False
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def can_write(folder: Path) -> bool:
+    probe = folder / ".uk_write_probe"
+    try:
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def relaunch_elevated(argv: list[str]) -> int:
+    say("Потрібні права адміністратора, щоб змінити файли гри.")
+    say("Зараз Windows покаже запит UAC — погодьтеся, будь ласка.")
+    say()
+    args = [argument for argument in argv if argument != "--elevated"]
+    if "--pause" not in args:
+        args.append("--pause")
+    args.append("--elevated")
+    params = subprocess.list2cmdline([str(Path(__file__).resolve()), *args])
+    try:
+        result = ctypes.windll.shell32.ShellExecuteW(
+            None, "runas", sys.executable, params, str(APP_DIR), 1
+        )
+    except Exception as exc:  # pragma: no cover - defensive
+        say(f"! Не вдалося підвищити права: {exc}")
+        return 2
+    if result <= 32:
+        say("! Запит на права адміністратора скасовано.")
+        return 2
+    return 0
+
+
+def is_game_running() -> bool:
+    if not is_windows():
+        return False
+    try:
+        output = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {EXE_NAME}", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="oem",
+            errors="replace",
+            timeout=15,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return EXE_NAME.lower() in (output or "").lower()
+
+
+# ---------------------------------------------------------------------------
+# Game discovery
+
+
+def clean_path(raw: str) -> Path:
+    text = raw.strip().strip('"').strip("'").strip()
+    return Path(os.path.expandvars(text)).expanduser()
+
+
+def ask_for_game_dir() -> Path | None:
+    say("Не вдалося знайти гру автоматично.")
+    say("Вкажіть теку, де лежить Sunless Skies.exe (можна перетягнути її сюди).")
+    while True:
+        try:
+            raw = input("Тека гри: ")
+        except (EOFError, KeyboardInterrupt):
+            say()
+            return None
+        if not raw.strip():
+            return None
+        candidate = clean_path(raw)
+        if detect.is_game_root(candidate):
+            return candidate.resolve()
+        say(f"  ! У теці {candidate} немає <{EXE_NAME}> та <*_Data/resources.assets>.")
+
+
+def choose_game(args) -> tuple[str, Path] | None:
+    if args.game_dir:
+        candidate = clean_path(str(args.game_dir))
+        if detect.is_game_root(candidate):
+            return "вказана вручну", candidate.resolve()
+        say(f"! У теці {candidate} не знайдено встановленої гри.")
+        return None
+
+    env_dir = os.environ.get("SUNLESS_SKIES_DIR")
+    if env_dir:
+        candidate = clean_path(env_dir)
+        if detect.is_game_root(candidate):
+            return "змінна середовища", candidate.resolve()
+
+    found = detect.find_game()
+    if found:
+        return found
+    if args.no_prompt:
+        return None
+    manual = ask_for_game_dir()
+    if manual:
+        return "вказана вручну", manual
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Install
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game-dir", help="Тека з Sunless Skies.exe")
+    parser.add_argument("--translations", type=Path, default=DEFAULT_TRANSLATIONS)
+    parser.add_argument("--check", "--dry-run", dest="dry_run", action="store_true",
+                        help="Нічого не записувати, лише показати результат")
+    parser.add_argument("--force", action="store_true",
+                        help="Вважати поточні файли гри чистою копією")
+    parser.add_argument("--no-fonts", action="store_true",
+                        help="Не додавати кириличні fallback-шрифти")
+    parser.add_argument("--yes", "-y", action="store_true", help="Без підтверджень")
+    parser.add_argument("--no-prompt", action="store_true",
+                        help="Не питати теку гри, якщо автопошук не спрацював")
+    parser.add_argument("--pause", action="store_true", help="Чекати Enter у кінці")
+    parser.add_argument("--elevated", action="store_true", help=argparse.SUPPRESS)
+    return parser
+
+
+def _describe_status(status: str) -> str:
+    return {
+        "none": "резервної копії ще немає (перше встановлення)",
+        "clean": "поточний файл збігається з резервною копією",
+        "patched": "у грі вже стоїть наша попередня версія",
+        "mismatch": "поточний файл не збігається з резервною копією",
+    }.get(status, status)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.pause:
+        # Make sure Cyrillic prints correctly in the bundled console.
+        if is_windows():
+            try:
+                ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+                ctypes.windll.kernel32.SetConsoleCP(65001)
+            except Exception:
+                pass
+
+    header("Sunless Skies — українська локалізація")
+    say("Патчер змінює лише файли вашої власної копії гри.")
+    say("Перед зміною створюється резервна копія в теці гри.")
+    say()
+
+    chosen = choose_game(args)
+    if not chosen:
+        say("Гру не знайдено. Запустіть інсталятор із параметром:")
+        say('  install.cmd --game-dir "D:\\Games\\Sunless Skies"')
+        return 2
+    store, game_dir = chosen
+    say(f"Гра:      {game_dir}")
+    say(f"Джерело:  {store}")
+
+    try:
+        assets = core.find_assets_path(game_dir)
+    except FileNotFoundError as exc:
+        say(f"! {exc}")
+        return 2
+    say(f"Файл:     {assets}")
+    say()
+
+    if not assets.is_file() or assets.stat().st_size < 10 * 1024 * 1024:
+        say("! resources.assets виглядає пошкодженим або неповним.")
+        return 2
+
+    if is_game_running():
+        say("! Sunless Skies зараз запущена. Закрийте гру й повторіть.")
+        return 2
+
+    translations = core.load_translations(args.translations)
+    if not translations:
+        say(f"! Не знайдено перекладу в {args.translations}.")
+        say("  Переконайтеся, що архів розпаковано повністю.")
+        return 2
+    say(f"Записів перекладу: {len(translations)}")
+
+    backup_dir = core.backup_dir_for(game_dir)
+    try:
+        result = core.patch_game(
+            game_dir,
+            translations,
+            force=args.force,
+            font_fallbacks=not args.no_fonts,
+        )
+    except RuntimeError as exc:
+        say("Схоже, гру оновили або файли змінив інший мод.")
+        say(f"  {exc}")
+        say("Безпечні варіанти:")
+        say("  1) спершу відновити оригінал:  restore.cmd")
+        say("  2) якщо ви впевнені, що поточні файли чисті, запустіть з --force")
+        return 2
+
+    reports = result["text_reports"]
+    font_report = result["font_report"]
+    code_report = result["code_report"]
+    patched_bytes = result["assets_patched"]
+    dll_patched = result["dll_patched"]
+    dll_current = result.get("dll_current")
+    dll_changed = dll_patched is not None and dll_patched != dll_current
+
+    status = result["assets_status"]
+    dll_status = result.get("dll_status", "none")
+    say(f"Стан:     {_describe_status(status)}")
+    if result.get("dll_path"):
+        say(f"Код гри:  {_describe_status(dll_status)}")
+    say()
+
+    free = shutil.disk_usage(assets.parent).free
+    if free < MIN_FREE_BYTES:
+        say(f"! Мало вільного місця: {free // (1024 * 1024)} МБ.")
+        return 2
+
+    if not can_write(assets.parent):
+        if is_windows() and not is_admin():
+            return relaunch_elevated([argument for argument in (argv or sys.argv[1:]) if argument != "--elevated"])
+        say("! Немає прав на запис у теку гри.")
+        return 2
+
+    applied = sum(r.get("applied", 0) for db, r in reports.items() if db != "_unused_translation_keys")
+    invalid = sum(len(r.get("invalid", [])) for db, r in reports.items() if db != "_unused_translation_keys")
+    stale = sum(len(r.get("stale", [])) for db, r in reports.items() if db != "_unused_translation_keys")
+    if code_report:
+        applied += code_report.get("applied", 0)
+        invalid += len(code_report.get("invalid", []))
+        stale += len(code_report.get("stale", []))
+    say(f"Буде застосовано рядків: {applied}")
+    if invalid:
+        say(f"Відхилено (не збережено теги/плейсхолдери): {invalid}")
+        for db, report in reports.items():
+            if db == "_unused_translation_keys":
+                continue
+            for problem in report.get("invalid", [])[:3]:
+                say(f"  - {problem['key']}: {problem['reason']}")
+        if code_report:
+            for problem in code_report.get("invalid", [])[:3]:
+                say(f"  - {problem['key']}: {problem['reason']}")
+    if stale:
+        say(f"Застарілих рядків (англійський текст змінився): {stale}")
+    if font_report.get("changes"):
+        say(f"Шрифтових виправлень: {len(font_report['changes'])}")
+
+    if patched_bytes is None and not dll_changed:
+        say()
+        if status == "patched":
+            say("Локалізація вже встановлена — змін немає.")
+        else:
+            say("Немає що змінювати.")
+        return 0
+
+    if args.dry_run:
+        say()
+        say("Перевірка завершена. Файли не змінено (--check).")
+        return 0
+
+    say()
+    if not args.yes:
+        try:
+            answer = input("Застосувати локалізацію? [y/N] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            answer = ""
+        if answer not in ("y", "yes", "т", "так"):
+            say("Скасовано.")
+            return 1
+
+    say()
+    say("Створюю резервну копію...")
+    if patched_bytes is not None:
+        core.prepare_backup(backup_dir, result["assets_current"], force=args.force)
+        say(f"  {backup_dir / core.RESOURCES_ASSET}")
+    if dll_changed:
+        core.prepare_managed_backup(backup_dir, dll_current, force=args.force)
+        say(f"  {core.managed_backup_path(backup_dir)}")
+
+    say("Записую оновлені файли...")
+    try:
+        if patched_bytes is not None:
+            core.write_bytes_atomic(assets, patched_bytes)
+            core.mark_patched(backup_dir, patched_bytes)
+        if dll_changed:
+            core.write_bytes_atomic(result["dll_path"], dll_patched)
+            core.mark_managed_patched(backup_dir, dll_patched)
+    except OSError as exc:
+        say(f"! Не вдалося записати файл: {exc}")
+        say("  Резервна копія залишилася на місці; запустіть restore.cmd.")
+        return 2
+
+    say("Перевіряю результат...")
+    if patched_bytes is not None:
+        verify_assets = core.load_text_assets(assets)
+        for db in core.TEXT_ASSET_NAMES:
+            core.parse_db(verify_assets[db], db)
+    if dll_changed:
+        from tools import managed
+
+        managed.Assembly.from_path(result["dll_path"])
+
+    say()
+    say("Готово! Локалізацію встановлено.")
+    if dll_changed:
+        say("Тексти інтерфейсу, які гра збирає в коді, також перекладено.")
+    say()
+    say("Щоб повернути англійську версію, запустіть restore.cmd")
+    say("(резервна копія зберігається в теці гри).")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        code = main()
+    except KeyboardInterrupt:
+        say()
+        say("Перервано.")
+        code = 130
+    except Exception as exc:  # keep the window readable on unexpected errors
+        say()
+        say(f"! Непередбачена помилка: {exc}")
+        say("Надішліть, будь ласка, цей текст розробнику.")
+        code = 2
+    if "--pause" in sys.argv:
+        pause()
+    raise SystemExit(code)
