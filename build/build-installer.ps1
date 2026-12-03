@@ -6,7 +6,7 @@
 .DESCRIPTION
     Downloads the CPython embeddable distribution, installs the pinned runtime
     dependencies into it, copies the app and translation, and produces a ZIP in
-    dist/ plus a .sha256 file. No game files are included.
+    dist/ plus a .sha256 file. No original game files are included.
 
 .EXAMPLE
     pwsh build/build-installer.ps1 -Version v0.1.0
@@ -146,6 +146,10 @@ New-Item -ItemType Directory -Path $app -Force | Out-Null
 Copy-Item -Path (Join-Path $RepoRoot "installer") -Destination $app -Recurse
 Copy-Item -Path (Join-Path $RepoRoot "tools") -Destination $app -Recurse
 Copy-Item -Path (Join-Path $RepoRoot "translations") -Destination $app -Recurse
+$videoSource = Join-Path $RepoRoot "video"
+if (Test-Path $videoSource) {
+    Copy-Item -Path $videoSource -Destination $app -Recurse
+}
 Copy-Item -Path (Join-Path $RepoRoot "skies_tool.py") -Destination $app
 Copy-Item -Path (Join-Path $RepoRoot "README.md") -Destination $app
 Copy-Item -Path (Join-Path $RepoRoot "LICENSE") -Destination $app -ErrorAction SilentlyContinue

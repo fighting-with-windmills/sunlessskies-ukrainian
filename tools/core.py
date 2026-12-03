@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import struct
 import sys
 from collections import Counter, OrderedDict
 from datetime import datetime, timezone
@@ -28,6 +29,9 @@ TEXT_DB_ROOTS: dict[str, str] = {
 }
 TEXT_ASSET_NAMES = frozenset(TEXT_DB_ROOTS)
 RESOURCES_ASSET = "resources.assets"
+# Opening cinematic payload lives in resources.resource.
+OPENING_VIDEO_NAME = "Opening Sequence"
+OPENING_VIDEO_BACKUP = "opening_video.m4v"
 # These files are loaded only so that UnityPy can resolve MonoScript / PPtr data
 # while reading the TMP font assets from resources.assets.
 DEPENDENCY_ASSETS = ("sharedassets0.assets", "globalgamemanagers.assets")
@@ -151,6 +155,9 @@ def load_unity_env(assets_path: Path | str, data_dir: Path | str | None = None):
             files.append(str(candidate))
 
     env = UnityPy.load(*files)
+    # External references are resolved relative to the real game folder even
+    # when the file being patched is a pristine copy in the backup directory.
+    env.path = str(data_dir)
     resfile = next(
         (f for name, f in env.files.items() if Path(name).name == RESOURCES_ASSET),
         None,
@@ -164,6 +171,30 @@ def load_unity_env(assets_path: Path | str, data_dir: Path | str | None = None):
         generator.load_local_dll_folder(str(managed))
         env.typetree_generator = generator
     return env, resfile
+
+
+def load_scene_env(scene_path: Path | str, data_dir: Path | str | None = None):
+    """Load a ``level*`` scene and resolve its externals from *data_dir*."""
+    import UnityPy
+    from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
+
+    scene_path = Path(scene_path)
+    data_dir = Path(data_dir) if data_dir is not None else scene_path.parent
+    env = UnityPy.load(str(scene_path))
+    env.path = str(data_dir)
+    scene_file = next(
+        (f for name, f in env.files.items() if Path(name).name == scene_path.name),
+        None,
+    )
+    if scene_file is None:
+        raise RuntimeError(f"{scene_path} was not loaded by UnityPy")
+
+    managed = data_dir / "Managed"
+    if managed.is_dir():
+        generator = TypeTreeGenerator(scene_file.unity_version)
+        generator.load_local_dll_folder(str(managed))
+        env.typetree_generator = generator
+    return env, scene_file
 
 
 # ---------------------------------------------------------------------------
@@ -533,6 +564,32 @@ def apply_translations_to_assets(
 # Static UI text (TextMeshPro / legacy UGUI components in resources.assets)
 
 UI_TEXT_TYPES = frozenset({"TextMeshProUGUI", "TextMeshPro", "Text"})
+# Rewired's control-mapper prefab stores its labels as serialized string fields,
+# not as TMP components; they must be patched field by field.
+UI_FIELD_TYPES = frozenset({"Rewired.UI.ControlMapper.LanguageData"})
+# A few presenters keep their text in a serialized List<string> at the end of
+# the MonoBehaviour instead of a TMP component.
+UI_STRING_LIST_FIELDS = {
+    "Skyless.Assets.Code.Skyless.UI.Presenters.Loading.BasicLoadingScreenPresenter": "LoadingPageTips",
+}
+# Rewired's Input Manager keeps both the identifier (`_name`, used by
+# GetAxis("Move Horizontal") in code) and a display-only descriptive name.
+# Only the descriptive fields may be translated.
+_INPUT_MANAGER_FIELDS = re.compile(
+    r"^_userData\.(?:"
+    r"actions\[\d+\]\.(?:_descriptiveName|_positiveDescriptiveName|_negativeDescriptiveName)"
+    r"|actionCategories\[\d+\]\._descriptiveName"
+    r"|mapCategories\[\d+\]\._descriptiveName"
+    r"|(?:joystick|keyboard|mouse|customController)Layouts\[\d+\]\._descriptiveName"
+    r")$"
+)
+UI_TREE_FIELDS = {
+    "Rewired.InputManager": _INPUT_MANAGER_FIELDS,
+    # Region names shown in the chart header and stored in save metadata.
+    "Skyless.Assets.Code.Skyless.Game.Procedural_Generation.Classes.RegionData": re.compile(
+        r"^Name$"
+    ),
+}
 
 
 def _ui_text_field(data: Any) -> str | None:
@@ -565,6 +622,145 @@ def _iter_ui_objects(env: Any):
         yield obj, type_name, field, text
 
 
+def _iter_ui_field_objects(env: Any):
+    """Yield ``(object, type name, field name, text)`` for serialized UI fields."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = _script_full_name(obj)
+        except Exception:
+            continue
+        type_name = full_name.rsplit(".", 1)[-1]
+        if full_name not in UI_FIELD_TYPES:
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        for field, value in tree.items():
+            if isinstance(value, str) and _has_letters(value):
+                yield obj, type_name, field, value
+
+
+def _parse_serialized_string_list(raw: bytes) -> tuple[int, list[str]] | None:
+    """Find a serialized ``List<string>`` that ends exactly at the object end.
+
+    Unity stores it as ``int32 count`` followed by length-prefixed, 4-byte
+    aligned UTF-8 strings. The list is the last serialized field on
+    ``BasicLoadingScreenPresenter``, so requiring the parse to consume the
+    whole object avoids false matches among the PPtrs before it.
+    """
+    for start in range(32, min(len(raw), 4096)):
+        count = struct.unpack_from("<i", raw, start)[0]
+        if not 0 < count <= 200:
+            continue
+        offset = start + 4
+        values: list[str] = []
+        ok = True
+        for _ in range(count):
+            if offset + 4 > len(raw):
+                ok = False
+                break
+            length = struct.unpack_from("<i", raw, offset)[0]
+            if not 0 <= length <= 20000 or offset + 4 + length > len(raw):
+                ok = False
+                break
+            try:
+                value = raw[offset + 4 : offset + 4 + length].decode("utf-8")
+            except UnicodeDecodeError:
+                ok = False
+                break
+            if any(ord(char) < 9 for char in value):
+                ok = False
+                break
+            values.append(value)
+            offset = (offset + 4 + length + 3) & ~3
+        if ok and offset == len(raw) and any(_has_letters(v) for v in values):
+            return start, values
+    return None
+
+
+def _iter_ui_string_list_objects(env: Any):
+    """Yield ``(object, type name, field, index, text)`` for list-based labels."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = _script_full_name(obj)
+        except Exception:
+            continue
+        field = UI_STRING_LIST_FIELDS.get(full_name)
+        if field is None:
+            continue
+        try:
+            parsed = _parse_serialized_string_list(obj.get_raw_data())
+        except Exception:
+            continue
+        if parsed is None:
+            continue
+        type_name = full_name.rsplit(".", 1)[-1]
+        _, values = parsed
+        for index, text in enumerate(values):
+            if _has_letters(text):
+                yield obj, type_name, field, index, text
+
+
+_PATH_TOKEN = re.compile(r"([^.\[\]]+)|\[(\d+)\]")
+
+
+def _set_tree_value(tree: Any, path: str, value: str) -> None:
+    """Set a nested value using a path such as ``a.b[2].c``."""
+    parts: list[Any] = []
+    for match in _PATH_TOKEN.finditer(path):
+        parts.append(int(match.group(2)) if match.group(2) is not None else match.group(1))
+    current = tree
+    for part in parts[:-1]:
+        current = current[part]
+    current[parts[-1]] = value
+
+
+def _iter_ui_tree_objects(env: Any):
+    """Yield display-only strings nested in selected MonoBehaviour typetrees."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = _script_full_name(obj)
+        except Exception:
+            continue
+        pattern = UI_TREE_FIELDS.get(full_name)
+        if pattern is None:
+            continue
+        type_name = full_name.rsplit(".", 1)[-1]
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+
+        def walk(node: Any, path: str = ""):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    child = f"{path}.{key}" if path else key
+                    if isinstance(value, str):
+                        if pattern.match(child) and _has_letters(value):
+                            yield child, value
+                    else:
+                        yield from walk(value, child)
+            elif isinstance(node, list):
+                for index, value in enumerate(node):
+                    child = f"{path}[{index}]"
+                    if isinstance(value, str):
+                        if pattern.match(child) and _has_letters(value):
+                            yield child, value
+                    else:
+                        yield from walk(value, child)
+
+        for path, text in walk(tree):
+            yield obj, type_name, path, text
+
+
+
 def iter_ui_entries(assets_path: Path | str) -> Iterator[dict[str, Any]]:
     """Yield translation entries for static UI labels in an assets file."""
     env, _ = load_unity_env(assets_path)
@@ -575,6 +771,36 @@ def iter_ui_entries(assets_path: Path | str) -> Iterator[dict[str, Any]]:
                 "key": key,
                 "db": "ui",
                 "ctx": f"{type_name}#{obj.path_id}.{field}",
+                "en": text,
+                "hash": sha256_text(text),
+                "sig": signature(text),
+            }
+        for obj, type_name, field, text in _iter_ui_field_objects(env):
+            key = f"ui:{type_name}#{obj.path_id}.{field}"
+            yield {
+                "key": key,
+                "db": "ui",
+                "ctx": f"{type_name}#{obj.path_id}.{field}",
+                "en": text,
+                "hash": sha256_text(text),
+                "sig": signature(text),
+            }
+        for obj, type_name, field, index, text in _iter_ui_string_list_objects(env):
+            key = f"ui:{type_name}#{obj.path_id}.{field}[{index}]"
+            yield {
+                "key": key,
+                "db": "ui",
+                "ctx": f"{type_name}#{obj.path_id}.{field}[{index}]",
+                "en": text,
+                "hash": sha256_text(text),
+                "sig": signature(text),
+            }
+        for obj, type_name, path, text in _iter_ui_tree_objects(env):
+            key = f"ui:{type_name}#{obj.path_id}.{path}"
+            yield {
+                "key": key,
+                "db": "ui",
+                "ctx": f"{type_name}#{obj.path_id}.{path}",
                 "en": text,
                 "hash": sha256_text(text),
                 "sig": signature(text),
@@ -626,11 +852,283 @@ def apply_ui_translations(
         obj.save_typetree(tree)
         report["applied"] += 1
 
+    # Several translated fields can live on the same MonoBehaviour. Reading and
+    # saving the typetree once per field would make each save overwrite the
+    # previous one (the read is cached), so collect the whole object's updates
+    # and write them in a single pass.
+    field_updates: dict[tuple[str, int], tuple[Any, dict[str, str]]] = {}
+    for obj, type_name, field, source in _iter_ui_field_objects(env):
+        key = f"ui:{type_name}#{obj.path_id}.{field}"
+        report["seen"].add(key)
+        entry = translations.get(key)
+        if entry is None:
+            report["missing"] += 1
+            continue
+        translation = entry.get("uk", entry.get("translation"))
+        if not isinstance(translation, str) or not translation.strip():
+            report["skipped"] += 1
+            continue
+        if translation == source:
+            report["unchanged"] += 1
+            continue
+        if not force and entry.get("hash") and entry["hash"] != sha256_text(source):
+            report["stale"].append(key)
+            continue
+        ok, reason = validate_translation(source, translation, entry.get("sig"))
+        if not ok:
+            report["invalid"].append({"key": key, "reason": reason})
+            continue
+        asset_name = Path(getattr(obj.assets_file, "name", "")).name
+        _, updates = field_updates.setdefault(
+            (asset_name, obj.path_id), (obj, {})
+        )
+        updates[field] = translation
+
+    for obj, updates in field_updates.values():
+        tree = obj.read_typetree()
+        tree.update(updates)
+        obj.save_typetree(tree)
+        report["applied"] += len(updates)
+
+    list_updates: dict[tuple[str, int], tuple[Any, str, dict[int, str]]] = {}
+    for obj, type_name, field, index, source in _iter_ui_string_list_objects(env):
+        key = f"ui:{type_name}#{obj.path_id}.{field}[{index}]"
+        report["seen"].add(key)
+        entry = translations.get(key)
+        if entry is None:
+            report["missing"] += 1
+            continue
+        translation = entry.get("uk", entry.get("translation"))
+        if not isinstance(translation, str) or not translation.strip():
+            report["skipped"] += 1
+            continue
+        if translation == source:
+            report["unchanged"] += 1
+            continue
+        if not force and entry.get("hash") and entry["hash"] != sha256_text(source):
+            report["stale"].append(key)
+            continue
+        ok, reason = validate_translation(source, translation, entry.get("sig"))
+        if not ok:
+            report["invalid"].append({"key": key, "reason": reason})
+            continue
+        asset_name = Path(getattr(obj.assets_file, "name", "")).name
+        _, _, values = list_updates.setdefault(
+            (asset_name, obj.path_id), (obj, field, {})
+        )
+        values[index] = translation
+
+    for obj, _field, updates in list_updates.values():
+        raw = obj.get_raw_data()
+        parsed = _parse_serialized_string_list(raw)
+        if parsed is None:
+            continue
+        start, values = parsed
+        for index, translation in updates.items():
+            if index < len(values):
+                values[index] = translation
+        buffer = struct.pack("<i", len(values))
+        for value in values:
+            encoded = value.encode("utf-8")
+            buffer += struct.pack("<i", len(encoded)) + encoded
+            buffer += b"\x00" * ((4 - len(encoded) % 4) % 4)
+        obj.set_raw_data(raw[:start] + buffer)
+        report["applied"] += len(updates)
+
+    tree_updates: dict[tuple[str, int], tuple[Any, dict[str, str]]] = {}
+    for obj, type_name, path, source in _iter_ui_tree_objects(env):
+        key = f"ui:{type_name}#{obj.path_id}.{path}"
+        report["seen"].add(key)
+        entry = translations.get(key)
+        if entry is None:
+            report["missing"] += 1
+            continue
+        translation = entry.get("uk", entry.get("translation"))
+        if not isinstance(translation, str) or not translation.strip():
+            report["skipped"] += 1
+            continue
+        if translation == source:
+            report["unchanged"] += 1
+            continue
+        if not force and entry.get("hash") and entry["hash"] != sha256_text(source):
+            report["stale"].append(key)
+            continue
+        ok, reason = validate_translation(source, translation, entry.get("sig"))
+        if not ok:
+            report["invalid"].append({"key": key, "reason": reason})
+            continue
+        asset_name = Path(getattr(obj.assets_file, "name", "")).name
+        _, updates = tree_updates.setdefault(
+            (asset_name, obj.path_id), (obj, {})
+        )
+        updates[path] = translation
+
+    for obj, updates in tree_updates.values():
+        tree = obj.read_typetree()
+        for path, translation in updates.items():
+            _set_tree_value(tree, path, translation)
+        obj.save_typetree(tree)
+        report["applied"] += len(updates)
+
     return report
 
 
 # ---------------------------------------------------------------------------
-# Code strings (Assembly-CSharp.dll user-string heap)
+# Scene text (level* files)
+
+SCENE_TMP_TYPES = {
+    "TMPro.TextMeshProUGUI": "m_text",
+    "TMPro.TextMeshPro": "m_text",
+    "UnityEngine.UI.Text": "m_Text",
+}
+SCENE_DISCOVERY_TYPE = (
+    "Skyless.Assets.Code.Skyless.Game.Procedural_Generation."
+    "SceneBehaviourScripts.DiscoveryBehaviour"
+)
+SCENE_DISCOVERY_FIELDS = ("LandmarkName", "LandmarkDescription", "InteractVerb")
+
+
+def find_scene_files(game_dir: Path | str) -> list[Path]:
+    """Return the numbered ``level*`` scene files in play order."""
+    data_dir = find_data_dir(game_dir)
+    scenes = [
+        path
+        for path in data_dir.glob("level*")
+        if path.is_file() and path.name[5:].isdigit()
+    ]
+    return sorted(scenes, key=lambda path: int(path.name[5:]))
+
+
+def _iter_scene_objects(env: Any):
+    """Yield ``(object, type name, path, text)`` for display text in a scene."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = _script_full_name(obj)
+        except Exception:
+            continue
+        type_name = full_name.rsplit(".", 1)[-1]
+        field = SCENE_TMP_TYPES.get(full_name)
+        if field is not None:
+            try:
+                tree = obj.read_typetree()
+            except Exception:
+                continue
+            text = tree.get(field)
+            if isinstance(text, str) and _has_letters(text):
+                yield obj, type_name, field, text
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        for name in SCENE_DISCOVERY_FIELDS:
+            text = tree.get(name)
+            if isinstance(text, str) and _has_letters(text):
+                yield obj, type_name, name, text
+        for index, entry in enumerate(tree.get("AwardQualities") or []):
+            if not isinstance(entry, dict):
+                continue
+            text = entry.get("AmbientMessage")
+            if isinstance(text, str) and _has_letters(text):
+                yield obj, type_name, f"AwardQualities[{index}].AmbientMessage", text
+
+
+def iter_scene_entries(
+    scene_path: Path | str, data_dir: Path | str | None = None
+) -> Iterator[dict[str, Any]]:
+    """Yield translation entries for one ``level*`` scene file."""
+    scene_path = Path(scene_path)
+    level = scene_path.stem
+    env, _ = load_scene_env(scene_path, data_dir)
+    try:
+        for obj, type_name, path, text in _iter_scene_objects(env):
+            key = f"scenes:{level}:{type_name}#{obj.path_id}.{path}"
+            yield {
+                "key": key,
+                "db": "scenes",
+                "ctx": f"{level}:{type_name}#{obj.path_id}.{path}",
+                "en": text,
+                "hash": sha256_text(text),
+                "sig": signature(text),
+            }
+    finally:
+        close_unity_env(env)
+
+
+def apply_scene_translations(
+    env: Any,
+    level: str,
+    translations: Mapping[str, Mapping[str, Any]],
+    *,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Apply translations to display text in an already loaded scene."""
+    report: dict[str, Any] = {
+        "applied": 0,
+        "unchanged": 0,
+        "skipped": 0,
+        "missing": 0,
+        "stale": [],
+        "invalid": [],
+        "seen": set(),
+    }
+    updates: dict[int, tuple[Any, dict[str, str]]] = {}
+    for obj, type_name, path, source in _iter_scene_objects(env):
+        key = f"scenes:{level}:{type_name}#{obj.path_id}.{path}"
+        report["seen"].add(key)
+        entry = translations.get(key)
+        if entry is None:
+            report["missing"] += 1
+            continue
+        translation = entry.get("uk", entry.get("translation"))
+        if not isinstance(translation, str) or not translation.strip():
+            report["skipped"] += 1
+            continue
+        if translation == source:
+            report["unchanged"] += 1
+            continue
+        if not force and entry.get("hash") and entry["hash"] != sha256_text(source):
+            report["stale"].append(key)
+            continue
+        ok, reason = validate_translation(source, translation, entry.get("sig"))
+        if not ok:
+            report["invalid"].append({"key": key, "reason": reason})
+            continue
+        _, values = updates.setdefault(obj.path_id, (obj, {}))
+        values[path] = translation
+
+    for obj, values in updates.values():
+        tree = obj.read_typetree()
+        for path, translation in values.items():
+            _set_tree_value(tree, path, translation)
+        obj.save_typetree(tree)
+        report["applied"] += len(values)
+    return report
+
+
+def patch_scene(
+    scene_path: Path | str,
+    translations: Mapping[str, Mapping[str, Any]],
+    *,
+    force: bool = False,
+    source_path: Path | str | None = None,
+    data_dir: Path | str | None = None,
+) -> tuple[bytes | None, dict[str, Any]]:
+    """Build patched bytes for one scene without writing anything."""
+    scene_path = Path(scene_path)
+    source_path = Path(source_path) if source_path is not None else scene_path
+    env, scene_file = load_scene_env(source_path, data_dir or scene_path.parent)
+    try:
+        report = apply_scene_translations(
+            env, scene_path.stem, translations, force=force
+        )
+        data = scene_file.save() if report["applied"] else None
+    finally:
+        close_unity_env(env)
+    return data, report
+
 
 MANAGED_DLL = "Assembly-CSharp.dll"
 CODE_DB = "code"
@@ -667,10 +1165,37 @@ CODE_PROTECTED_RE = re.compile(
     r"|^[\w.-]+\.(?:json|txt|bytes|assets|dll|exe|xml|png)$"
 )
 CODE_PROTECTED_ALLOW = frozenset({"Keyboard/Mouse", "On/Off", "Yes/No"})
+
+# Literals used as identifiers in comparisons, dictionary keys, layers, tags,
+# Rewired maps or transform lookups. Translating them breaks game logic.
+CODE_LOGIC_STRINGS = frozenset({
+    "Affiliation", "Albion", "Background", "Blue Kingdom", "Chart",
+    "Chief Engineer", "Default", "Done", "Dropdown List", "Eleutheria",
+    "Facets", "First Officer", "Fog", "Hard Surface", "Heirloom",
+    "Hierloom", "Icon", "Luck", "Martyr-King's", "Mascot",
+    "Medium Surface", "Platform", "Prospect Opportunities", "Quartermaster",
+    "Reuse", "Signaller", "Smuggling", "Soft Surface", "The Blue Kingdom",
+    "The Martyr-King's Cup", "The Truth", "UI", "Version", "clay",
+})
+
+# Unity animator parameter names. They are hashed by name at runtime, so
+# translating them silently breaks animations (the tooltip "Visible" parameter
+# is one example). Never translate these literals.
+CODE_ANIMATOR_PARAMS = frozenset({
+    "Activate", "Remove", "Enabled", "Reset", "deed unlock notification",
+    "Visible", "Locked", "Highlighted available", "Highlighted unavailable",
+    "Normal", "Limit Reached", "Highlighted", "Pressed", "New Facet Appear",
+    "Bargain", "Prospect", "LockedProspect", "LockedBargain",
+    "CompletedProspect", "HoldExceeded", "ProspectClaimed",
+})
 CODE_PROTECTED_CTX_RE = re.compile(r"VesselNames\.\.cctor|VesselNames\.cctor")
 
 
 def is_protected_code_string(text: str) -> bool:
+    if text in CODE_LOGIC_STRINGS:
+        return True
+    if text in CODE_ANIMATOR_PARAMS:
+        return True
     if text in CODE_PROTECTED_ALLOW:
         return False
     return text in CODE_PROTECTED_STRINGS or bool(CODE_PROTECTED_RE.match(text))
@@ -1055,6 +1580,48 @@ def patch_game(
         )
     else:
         result.update(dll_path=None, dll_patched=None, code_report=None)
+
+    scene_patches: list[dict[str, Any]] = []
+    scene_seen: set[str] = set()
+    for scene in find_scene_files(game_dir):
+        current = scene.read_bytes()
+        status = scene_status(backup_dir, scene.name, current)
+        if status == "mismatch" and not force:
+            raise RuntimeError(
+                f"{scene.name} does not match the saved backup or the last patched "
+                "file. The game was probably updated or another mod changed it. "
+                "Restore the backup first, or use --force to treat the current file "
+                "as a clean original."
+            )
+        source = (
+            scene_backup_path(backup_dir, scene.name)
+            if status == "patched"
+            else scene
+        )
+        patched, report = patch_scene(
+            scene,
+            translations,
+            force=force,
+            source_path=source,
+            data_dir=assets.parent,
+        )
+        scene_seen.update(report.pop("seen", set()))
+        if patched is not None and patched == current:
+            patched = None
+        scene_patches.append(
+            {
+                "path": scene,
+                "name": scene.name,
+                "current": current,
+                "status": status,
+                "patched": patched,
+                "report": report,
+            }
+        )
+    reports["_unused_translation_keys"] = sorted(
+        set(reports.get("_unused_translation_keys", [])) - scene_seen
+    )
+    result["scene_patches"] = scene_patches
     return result
 
 
@@ -1160,6 +1727,77 @@ def mark_patched(backup_dir: Path | str, patched_bytes: bytes) -> None:
     files_patched = dict(manifest.get("files_patched") or {})
     files_patched[RESOURCES_ASSET] = manifest["patched_sha256"]
     manifest["files_patched"] = files_patched
+    _write_manifest(backup_dir, manifest)
+
+
+# -- level* scenes ----------------------------------------------------------
+
+
+SCENE_BACKUP_SUBDIR = "scenes"
+
+
+def scene_backup_path(backup_dir: Path | str, name: str) -> Path:
+    return Path(backup_dir) / SCENE_BACKUP_SUBDIR / name
+
+
+def _scene_manifest_entry(manifest: Mapping[str, Any], name: str) -> dict[str, Any]:
+    scenes = manifest.get("scenes") or {}
+    entry = scenes.get(name) if isinstance(scenes, Mapping) else None
+    return dict(entry) if isinstance(entry, Mapping) else {}
+
+
+def scene_status(backup_dir: Path | str, name: str, current_bytes: bytes) -> str:
+    """Classify one scene relative to its saved backup (same values as assets)."""
+    backup_dir = Path(backup_dir)
+    backup = scene_backup_path(backup_dir, name)
+    if not backup.is_file():
+        return "none"
+    manifest = read_manifest(backup_dir)
+    entry = _scene_manifest_entry(manifest, name)
+    current_hash = sha256_bytes(current_bytes)
+    if current_hash == sha256_file(backup):
+        return "clean"
+    if entry.get("patched_sha256") == current_hash:
+        return "patched"
+    return "mismatch"
+
+
+def prepare_scene_backup(
+    backup_dir: Path | str,
+    name: str,
+    current_bytes: bytes,
+    *,
+    force: bool = False,
+) -> tuple[Path, str]:
+    """Keep the pre-install scene file and return ``(path, status)``."""
+    backup_dir = Path(backup_dir)
+    backup = scene_backup_path(backup_dir, name)
+    status = scene_status(backup_dir, name, current_bytes)
+    if status == "mismatch" and not force:
+        raise RuntimeError(
+            f"{name} does not match the saved backup or the last patched file. "
+            "The game was probably updated. Restore the backup first, or use "
+            "--force to treat the current file as a clean original."
+        )
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    manifest = read_manifest(backup_dir)
+    scenes = dict(manifest.get("scenes") or {})
+    if status in ("none", "mismatch") or not backup.is_file():
+        backup.write_bytes(current_bytes)
+        scenes[name] = {"sha256": sha256_bytes(current_bytes)}
+    manifest["scenes"] = scenes
+    _write_manifest(backup_dir, manifest)
+    return backup, status
+
+
+def mark_scene_patched(backup_dir: Path | str, name: str, patched_bytes: bytes) -> None:
+    manifest = read_manifest(backup_dir)
+    scenes = dict(manifest.get("scenes") or {})
+    entry = dict(scenes.get(name) or {})
+    entry["patched_sha256"] = sha256_bytes(patched_bytes)
+    scenes[name] = entry
+    manifest["scenes"] = scenes
+    manifest["installed_at"] = datetime.now(timezone.utc).isoformat()
     _write_manifest(backup_dir, manifest)
 
 

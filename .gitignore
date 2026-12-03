@@ -16,6 +16,7 @@
 !/installer/
 !/build/
 !/translations/
+!/video/
 !/tests/
 !/docs/
 !/.github/

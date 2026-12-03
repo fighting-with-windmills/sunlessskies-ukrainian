@@ -8,7 +8,8 @@ Examples:
 
 ``resources.assets`` holds the text databases and static labels; the labels the
 game builds in code live in ``Managed/Assembly-CSharp.dll`` and are patched too
-when ``--game-dir`` is used.
+when ``--game-dir`` is used. Text baked into ``level*`` scenes (wreck
+descriptions, interaction verbs, tutorial prompts) is patched there as well.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ if str(ROOT_DIR) not in sys.path:
 from tools import core  # noqa: E402
 
 BACKUP_DIR_NAME = core.BACKUP_DIR_NAME
+DEFAULT_VIDEO = ROOT_DIR / "video" / "opening.m4v"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -45,6 +47,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--backup-dir", type=Path, default=None, help="Backup directory (default: <game>/_uk_backup)")
     parser.add_argument("--json-report", type=Path, help="Write a machine-readable report")
     parser.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
+    parser.add_argument(
+        "--video",
+        nargs="?",
+        const=DEFAULT_VIDEO,
+        type=Path,
+        default=None,
+        help="Replace the opening video after patching (default: video/opening.m4v)",
+    )
+    parser.add_argument(
+        "--no-video",
+        action="store_true",
+        help="Do not auto-apply video/opening.m4v if it exists",
+    )
     return parser
 
 
@@ -123,8 +138,45 @@ def _verify_dll(path: Path) -> None:
         raise RuntimeError(f"{path} has no readable ldstr strings")
 
 
+def _scene_totals(patches: list[dict]) -> tuple[int, int, int]:
+    applied = invalid = stale = 0
+    for patch in patches:
+        report = patch.get("report") or {}
+        applied += report.get("applied", 0)
+        invalid += len(report.get("invalid", []))
+        stale += len(report.get("stale", []))
+    return applied, invalid, stale
+
+
+def _verify_scenes(patches: list[dict]) -> None:
+    for patch in patches:
+        if patch.get("patched") is None:
+            continue
+        path = patch["path"]
+        env, _ = core.load_scene_env(path, path.parent)
+        try:
+            list(core._iter_scene_objects(env))
+        finally:
+            core.close_unity_env(env)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    video_path = args.video
+    if (
+        video_path is None
+        and not args.no_video
+        and args.game_dir is not None
+        and DEFAULT_VIDEO.is_file()
+    ):
+        video_path = DEFAULT_VIDEO
+    if video_path is not None:
+        if args.game_dir is None:
+            print("--video requires --game-dir")
+            return 2
+        if not video_path.is_file():
+            print(f"Replacement video not found: {video_path}")
+            return 2
     translations = core.load_translations(args.translations)
     if not translations:
         print(f"No translations found in {args.translations}")
@@ -150,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         dll_patched = result["dll_patched"]
         dll_current = result.get("dll_current")
         patched_bytes = result["assets_patched"]
+        scene_patches = result.get("scene_patches", [])
     else:
         assets = args.assets or core.find_assets_path(args.game_dir)
         print(f"Reading {assets}")
@@ -162,13 +215,26 @@ def main(argv: list[str] | None = None) -> int:
         code_report = None
         dll_patched = None
         dll_current = None
+        scene_patches = []
 
     print(f"Loaded {len(translations)} translation entries")
     total_applied, total_invalid, total_stale = _print_summary(
         reports, font_report, code_report
     )
+    scene_applied, scene_invalid, scene_stale = _scene_totals(scene_patches)
+    total_applied += scene_applied
+    total_invalid += scene_invalid
+    total_stale += scene_stale
+    if scene_patches:
+        changed_scene_files = sum(1 for patch in scene_patches if patch["patched"] is not None)
+        print(
+            f"Scenes: applied {scene_applied} strings in {changed_scene_files} files, "
+            f"invalid {scene_invalid}, stale {scene_stale}"
+        )
 
     dll_changed = dll_patched is not None and dll_patched != dll_current
+    scene_changed_count = sum(1 for patch in scene_patches if patch["patched"] is not None)
+    scene_changed = scene_changed_count > 0
     if dll_changed:
         print(f"Assembly-CSharp.dll: {len(dll_current)} -> {len(dll_patched)} bytes")
 
@@ -176,11 +242,26 @@ def main(argv: list[str] | None = None) -> int:
         print("Invalid translations were not applied. Run tools/verify.py for details.")
     if total_stale and not args.force:
         print("Stale translations were not applied. Re-extract the source or use --force.")
-    if patched_bytes is None and not dll_changed:
+    if patched_bytes is None and not dll_changed and not scene_changed and video_path is None:
         print("Nothing to change.")
         return 1 if (total_invalid or total_stale) else 0
 
     if args.dry_run:
+        if video_path is not None:
+            from tools import video as video_tool
+            code = video_tool.main(
+                [
+                    "--game-dir",
+                    str(args.game_dir),
+                    "--video",
+                    str(video_path),
+                    "--backup-dir",
+                    str(args.backup_dir or core.backup_dir_for(args.game_dir)),
+                    "--dry-run",
+                ]
+            )
+            if code:
+                return code
         print("Dry run: no files written.")
         return 0
 
@@ -209,8 +290,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Report: {args.json_report}")
         return 0
 
+    extra = " and the opening video" if video_path is not None else ""
     if not args.yes and not _confirm(
-        f"Patch {assets} and Managed/{core.MANAGED_DLL} in place? A backup will be created."
+        f"Patch {assets}, Managed/{core.MANAGED_DLL} and "
+        f"{scene_changed_count} scene files{extra} in place? A backup will be created."
     ):
         print("Cancelled.")
         return 1
@@ -227,6 +310,13 @@ def main(argv: list[str] | None = None) -> int:
             backup_dir, dll_current, force=args.force
         )
         print(f"Backup: {backup} ({status})")
+    for patch in scene_patches:
+        if patch["patched"] is None:
+            continue
+        backup, status = core.prepare_scene_backup(
+            backup_dir, patch["name"], patch["current"], force=args.force
+        )
+        print(f"Backup: {backup} ({status})")
 
     if patched_bytes is not None:
         core.write_bytes_atomic(assets, patched_bytes)
@@ -237,6 +327,13 @@ def main(argv: list[str] | None = None) -> int:
         core.write_bytes_atomic(dll_path, dll_patched)
         print(f"Wrote {dll_path} ({len(dll_patched)} bytes)")
         core.mark_managed_patched(backup_dir, dll_patched)
+    for patch in scene_patches:
+        if patch["patched"] is None:
+            continue
+        core.write_bytes_atomic(patch["path"], patch["patched"])
+        core.mark_scene_patched(backup_dir, patch["name"], patch["patched"])
+    if scene_changed:
+        print(f"Wrote {scene_changed_count} scene files")
 
     # Re-read from disk and make sure both patched files still parse.
     if patched_bytes is not None:
@@ -245,18 +342,51 @@ def main(argv: list[str] | None = None) -> int:
     if dll_changed:
         _verify_dll(result["dll_path"])
         print("Verified patched Assembly-CSharp.dll strings read back.")
+    if scene_changed:
+        _verify_scenes(scene_patches)
+        print("Verified patched scenes load successfully.")
+    if video_path is not None:
+        from tools import video as video_tool
+
+        print()
+        print(f"Patching opening video: {video_path}")
+        code = video_tool.main(
+            [
+                "--game-dir",
+                str(args.game_dir),
+                "--video",
+                str(video_path),
+                "--backup-dir",
+                str(backup_dir),
+                "--yes",
+            ]
+        )
+        if code:
+            return code
+        _verify_assets(assets)
+        print("Verified resources.assets after the video patch.")
     if patched_bytes is not None and dll_changed:
         print("Hint: run the game and check the title screen.")
 
     report = {
         "assets": str(assets),
         "dll": str(result.get("dll_path") or ""),
+        "video": str(video_path) if video_path is not None else "",
         "text_applied": total_applied,
         "text_invalid": total_invalid,
         "text_stale": total_stale,
         "font_changes": font_report.get("changes", []),
         "text_reports": reports,
         "code_report": code_report,
+        "scenes": {
+            patch["name"]: {
+                "applied": patch["report"].get("applied", 0),
+                "invalid": patch["report"].get("invalid", []),
+                "stale": patch["report"].get("stale", []),
+            }
+            for patch in scene_patches
+            if patch["patched"] is not None
+        },
     }
     if args.json_report:
         args.json_report.parent.mkdir(parents=True, exist_ok=True)

@@ -99,12 +99,24 @@ def main(argv: list[str] | None = None) -> int:
     backup_dir = core.backup_dir_for(game_dir)
     backup_assets = backup_dir / core.RESOURCES_ASSET
     backup_dll = core.managed_backup_path(backup_dir)
-    if not backup_assets.is_file() and not backup_dll.is_file():
+    backup_video = backup_dir / core.OPENING_VIDEO_BACKUP
+    scene_backup_dir = backup_dir / core.SCENE_BACKUP_SUBDIR
+    manifest = core.read_manifest(backup_dir)
+    scene_entries = manifest.get("scenes") or {}
+    video_entry = manifest.get("video") or {}
+    has_scene_backups = any(
+        (scene_backup_dir / name).is_file() for name in scene_entries
+    )
+    if (
+        not backup_assets.is_file()
+        and not backup_dll.is_file()
+        and not has_scene_backups
+        and not backup_video.is_file()
+    ):
         say(f"Резервної копії немає: {backup_dir}")
         say("Можливо, локалізація не встановлювалася або копію вже видалено.")
         return 2
 
-    manifest = core.read_manifest(backup_dir)
     todo: list[tuple[Path, Path, str]] = []
 
     if backup_assets.is_file():
@@ -127,7 +139,40 @@ def main(argv: list[str] | None = None) -> int:
         if core.sha256_file(dll) != actual:
             todo.append((dll, backup_dll, f"Managed/{core.MANAGED_DLL}"))
 
-    if not todo:
+    for name, entry in scene_entries.items():
+        backup = scene_backup_dir / name
+        if not backup.is_file():
+            continue
+        expected = entry.get("sha256")
+        actual = core.sha256_file(backup)
+        if expected and expected != actual:
+            say(f"! Контрольна сума резервної копії {name} не збігається.")
+            say("  Відновлення скасовано, щоб не пошкодити гру.")
+            return 3
+        target = assets.parent / name
+        if not target.is_file() or core.sha256_file(target) != actual:
+            todo.append((target, backup, name))
+
+    video_restore = False
+    video_target = assets.parent / "resources.resource"
+    video_offset = 0
+    if backup_video.is_file() and video_entry and video_target.is_file():
+        expected = video_entry.get("original_sha256")
+        actual = core.sha256_file(backup_video)
+        if expected and expected != actual:
+            say("! Контрольна сума резервної копії opening video не збігається.")
+            say("  Відновлення скасовано, щоб не пошкодити гру.")
+            return 3
+        video_offset = int(video_entry.get("original_offset", 0))
+        size = backup_video.stat().st_size
+        if video_offset > 0:
+            with video_target.open("rb") as handle:
+                handle.seek(video_offset)
+                current_segment = handle.read(size)
+            if current_segment != backup_video.read_bytes():
+                video_restore = True
+
+    if not todo and not video_restore:
         say("Файли гри вже збігаються з оригіналом — відновлення не потрібне.")
         if args.remove_backup:
             shutil.rmtree(backup_dir, ignore_errors=True)
@@ -136,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for _target, _source, label in todo:
         say(f"Відновити: {label}")
+    if video_restore:
+        say("Відновити: opening video (resources.resource)")
     if not args.yes:
         try:
             answer = input("[y/N] ").strip().lower()
@@ -152,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     for target, source_file, label in todo:
         core.write_bytes_atomic(target, source_file.read_bytes())
         say(f"Відновлено {label}.")
+    if video_restore:
+        with video_target.open("r+b") as handle:
+            handle.seek(video_offset)
+            handle.write(backup_video.read_bytes())
+        say("Відновлено opening video.")
 
     if args.remove_backup:
         shutil.rmtree(backup_dir, ignore_errors=True)

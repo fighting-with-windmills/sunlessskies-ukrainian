@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP_DIR = HERE.parent
 DEFAULT_TRANSLATIONS = APP_DIR / "translations" / "uk"
+DEFAULT_VIDEO = APP_DIR / "video" / "opening.m4v"
 EXE_NAME = "Sunless Skies.exe"
 MIN_FREE_BYTES = 400 * 1024 * 1024
 
@@ -179,6 +180,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir", help="Тека з Sunless Skies.exe")
     parser.add_argument("--translations", type=Path, default=DEFAULT_TRANSLATIONS)
+    parser.add_argument("--video", type=Path, default=None,
+                        help="Замінити вступне відео цим файлом (типово app/video/opening.m4v)")
+    parser.add_argument("--no-video", action="store_true",
+                        help="Не замінювати вступне відео")
     parser.add_argument("--check", "--dry-run", dest="dry_run", action="store_true",
                         help="Нічого не записувати, лише показати результат")
     parser.add_argument("--force", action="store_true",
@@ -250,6 +255,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     say(f"Записів перекладу: {len(translations)}")
 
+    video_path: Path | None = None
+    if not args.no_video:
+        video_path = args.video or (DEFAULT_VIDEO if DEFAULT_VIDEO.is_file() else None)
+        if video_path is not None:
+            video_path = Path(video_path)
+            if not video_path.is_file():
+                say(f"! Не знайдено відео для заміни: {video_path}")
+                return 2
+            say(f"Вступне відео: {video_path}")
+
     backup_dir = core.backup_dir_for(game_dir)
     try:
         result = core.patch_game(
@@ -273,6 +288,15 @@ def main(argv: list[str] | None = None) -> int:
     dll_patched = result["dll_patched"]
     dll_current = result.get("dll_current")
     dll_changed = dll_patched is not None and dll_patched != dll_current
+    scene_patches = result.get("scene_patches", [])
+    scene_changed_count = sum(1 for patch in scene_patches if patch["patched"] is not None)
+    scene_changed = scene_changed_count > 0
+    scene_applied, scene_invalid, scene_stale = 0, 0, 0
+    for patch in scene_patches:
+        report = patch.get("report") or {}
+        scene_applied += report.get("applied", 0)
+        scene_invalid += len(report.get("invalid", []))
+        scene_stale += len(report.get("stale", []))
 
     status = result["assets_status"]
     dll_status = result.get("dll_status", "none")
@@ -299,7 +323,12 @@ def main(argv: list[str] | None = None) -> int:
         applied += code_report.get("applied", 0)
         invalid += len(code_report.get("invalid", []))
         stale += len(code_report.get("stale", []))
+    applied += scene_applied
+    invalid += scene_invalid
+    stale += scene_stale
     say(f"Буде застосовано рядків: {applied}")
+    if scene_changed:
+        say(f"Сцен із текстом: {scene_changed_count} файлів ({scene_applied} рядків)")
     if invalid:
         say(f"Відхилено (не збережено теги/плейсхолдери): {invalid}")
         for db, report in reports.items():
@@ -315,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     if font_report.get("changes"):
         say(f"Шрифтових виправлень: {len(font_report['changes'])}")
 
-    if patched_bytes is None and not dll_changed:
+    if patched_bytes is None and not dll_changed and not scene_changed and video_path is None:
         say()
         if status == "patched":
             say("Локалізація вже встановлена — змін немає.")
@@ -325,13 +354,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.dry_run:
         say()
+        if video_path is not None:
+            say(f"Буде замінено вступне відео: {video_path.name}")
         say("Перевірка завершена. Файли не змінено (--check).")
         return 0
 
     say()
     if not args.yes:
         try:
-            answer = input("Застосувати локалізацію? [y/N] ").strip().lower()
+            question = "Застосувати локалізацію та замінити відео?" if video_path else "Застосувати локалізацію?"
+            answer = input(f"{question} [y/N] ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             answer = ""
         if answer not in ("y", "yes", "т", "так"):
@@ -346,6 +378,14 @@ def main(argv: list[str] | None = None) -> int:
     if dll_changed:
         core.prepare_managed_backup(backup_dir, dll_current, force=args.force)
         say(f"  {core.managed_backup_path(backup_dir)}")
+    for patch in scene_patches:
+        if patch["patched"] is None:
+            continue
+        core.prepare_scene_backup(
+            backup_dir, patch["name"], patch["current"], force=args.force
+        )
+    if scene_changed:
+        say(f"  {backup_dir / core.SCENE_BACKUP_SUBDIR} ({scene_changed_count} файлів)")
 
     say("Записую оновлені файли...")
     try:
@@ -355,6 +395,11 @@ def main(argv: list[str] | None = None) -> int:
         if dll_changed:
             core.write_bytes_atomic(result["dll_path"], dll_patched)
             core.mark_managed_patched(backup_dir, dll_patched)
+        for patch in scene_patches:
+            if patch["patched"] is None:
+                continue
+            core.write_bytes_atomic(patch["path"], patch["patched"])
+            core.mark_scene_patched(backup_dir, patch["name"], patch["patched"])
     except OSError as exc:
         say(f"! Не вдалося записати файл: {exc}")
         say("  Резервна копія залишилася на місці; запустіть restore.cmd.")
@@ -369,9 +414,38 @@ def main(argv: list[str] | None = None) -> int:
         from tools import managed
 
         managed.Assembly.from_path(result["dll_path"])
+    if scene_changed:
+        for patch in scene_patches:
+            if patch["patched"] is None:
+                continue
+            env, _ = core.load_scene_env(patch["path"], patch["path"].parent)
+            core.close_unity_env(env)
+
+    if video_path is not None:
+        say("Замінюю вступне відео...")
+        from tools import video as video_tool
+
+        code = video_tool.main(
+            [
+                "--game-dir",
+                str(game_dir),
+                "--video",
+                str(video_path),
+                "--backup-dir",
+                str(backup_dir),
+                "--yes",
+            ]
+        )
+        if code:
+            return code
+        verify_assets = core.load_text_assets(assets)
+        for db in core.TEXT_ASSET_NAMES:
+            core.parse_db(verify_assets[db], db)
 
     say()
     say("Готово! Локалізацію встановлено.")
+    if video_path is not None:
+        say("Вступне відео також замінено.")
     if dll_changed:
         say("Тексти інтерфейсу, які гра збирає в коді, також перекладено.")
     say()

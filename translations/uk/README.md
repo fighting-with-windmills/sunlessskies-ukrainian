@@ -131,7 +131,7 @@ python tools/extract.py --game-dir "D:\Games\Sunless Skies"
 ```
 
 - `work/source/*.jsonl` — англійське джерело (не комітиться), включно з
-  `ui.jsonl` і `code.jsonl`;
+  `ui.jsonl`, `scenes.jsonl` і `code.jsonl`;
 - `work/translate/*.csv` — таблиці для перекладача (не комітяться);
 - `--skeleton-dir translations/uk` — оновлює заготовки; уже заповнені `uk`
   зберігаються, якщо `key` і `hash` не змінилися.
@@ -141,10 +141,13 @@ python tools/extract.py --game-dir "D:\Games\Sunless Skies"
 (`TextMeshProUGUI`, `TextMeshPro`, `Text`): кнопки, заголовки.
 `translations/uk/code.jsonl` — рядки, які гра збирає в коді
 (`Assembly-CSharp.dll`): головне меню, пауза, налаштування, діалоги.
+`translations/uk/scenes.jsonl` — текст сцен `level*`: описи уламків,
+навчальні підказки, назви локацій і `InteractVerb` у `DiscoveryBehaviour`.
 Поле `ctx` (у `work/source/code.jsonl`) показує клас і метод, де рядок
 використовується, — за ним видно, чи це підпис, чи технічний ідентифікатор.
 
-Ключі `ui` містять PathID об'єкта (`ui:TextMeshProUGUI#45097.m_text`), тому
+Ключі `ui` і `scenes` містять PathID об'єкта (`ui:TextMeshProUGUI#45097.m_text`,
+`scenes:level17:TextMeshPro#787.m_text`), тому
 вони прив'язані до конкретної збірки гри. Після оновлення гри частина
 UI-ключів може стати невідомою — `tools/verify.py` це покаже.
 

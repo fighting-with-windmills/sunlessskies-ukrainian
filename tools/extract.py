@@ -48,6 +48,13 @@ def _require_pristine(assets: Path) -> None:
         except Exception:
             pass
 
+    for scene in core.find_scene_files(assets.parent.parent):
+        if core.scene_status(backup_dir, scene.name, scene.read_bytes()) == "patched":
+            raise SystemExit(
+                f"{scene} already contains the localization.\n"
+                "Restore the original files first (tools/restore.py), then extract."
+            )
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -141,6 +148,34 @@ def main(argv: list[str] | None = None) -> int:
         total_entries += len(ui_entries)
         total_chars += sum(len(e["en"]) for e in ui_entries)
         print(f"  {'ui':10s} {len(ui_entries):>6} entries  (TextMeshPro/UGUI labels)")
+
+    scene_entries: list[dict] = []
+    for scene in core.find_scene_files(assets.parent.parent):
+        scene_entries.extend(core.iter_scene_entries(scene))
+    if scene_entries:
+        core.write_jsonl(args.source_dir / "scenes.jsonl", scene_entries)
+        if not args.no_csv:
+            with open(args.csv_dir / "scenes.csv", "w", encoding="utf-8-sig", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=["key", "db", "ctx", "en", "uk"])
+                writer.writeheader()
+                for entry in scene_entries:
+                    writer.writerow(
+                        {
+                            "key": entry["key"],
+                            "db": entry["db"],
+                            "ctx": entry["ctx"],
+                            "en": entry["en"],
+                            "uk": "",
+                        }
+                    )
+        if args.skeleton_dir:
+            _, kept = core.write_skeleton_jsonl(
+                args.skeleton_dir / "scenes.jsonl", scene_entries
+            )
+            kept_total += kept
+        total_entries += len(scene_entries)
+        total_chars += sum(len(e["en"]) for e in scene_entries)
+        print(f"  {'scenes':10s} {len(scene_entries):>6} entries  (level* scene text)")
 
     dll = core.find_managed_dll(assets.parent.parent)
     if dll.is_file():
