@@ -20,6 +20,7 @@
 !/tests/
 !/docs/
 !/.github/
+!/screenshots/
 
 # Local game data / extracted content (copyrighted; never publish)
 /content/

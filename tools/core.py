@@ -441,6 +441,8 @@ def iter_entries(text_assets: Mapping[str, bytes]) -> Iterator[dict[str, Any]]:
             def callback(obj: MutableMapping[str, Any], field: str, key: str, source: str) -> None:
                 if not _has_letters(source):
                     return
+                if field == "Tag" and source not in UI_QUALITY_TAGS:
+                    return
                 yield_data.append(
                     {
                         "key": key,
@@ -505,6 +507,8 @@ def apply_translations_to_items(
 
     for item in items:
         def callback(obj: MutableMapping[str, Any], field: str, key: str, source: str) -> None:
+            if field == "Tag" and source not in UI_QUALITY_TAGS:
+                return
             report["seen"].add(key)
             entry = translations.get(key)
             if entry is None:
@@ -572,6 +576,21 @@ UI_FIELD_TYPES = frozenset({"Rewired.UI.ControlMapper.LanguageData"})
 UI_STRING_LIST_FIELDS = {
     "Skyless.Assets.Code.Skyless.UI.Presenters.Loading.BasicLoadingScreenPresenter": "LoadingPageTips",
 }
+# The difficulty menu stores six parallel string arrays directly on the
+# presenter instead of TMP components. Their typetree is not readable, so the
+# arrays are parsed from the serialized bytes.
+DIFFICULTY_TYPE = (
+    "Skyless.Assets.Code.Skyless.UI.Presenters.Generic.DifficultyMenuPresenter"
+)
+DIFFICULTY_ARRAY_FIELDS = (
+    "ProjectileSpeedDifficulties",
+    "ProjectileSpeedCopy",
+    "SurvivalDifficulties",
+    "SurvivalCopy",
+    "AimingAssistanceDifficulties",
+    "AimingAssistanceCopy",
+)
+DIFFICULTY_ARRAY_OFFSET = 120
 # Rewired's Input Manager keeps both the identifier (`_name`, used by
 # GetAxis("Move Horizontal") in code) and a display-only descriptive name.
 # Only the descriptive fields may be translated.
@@ -589,7 +608,38 @@ UI_TREE_FIELDS = {
     "Skyless.Assets.Code.Skyless.Game.Procedural_Generation.Classes.RegionData": re.compile(
         r"^Name$"
     ),
+    # Tutorial pop-ups (e.g. "The Hold") keep their title and body in plain
+    # serialized fields rather than TMP components.
+    "Skyless.Assets.Code.Skyless.Game.Data.Tutorial": re.compile(
+        r"^(?:Header|Description)$"
+    ),
+    # Ship names shown as world labels. The values are serialized on the
+    # Configuration asset and override the C# defaults.
+    "Skyless.Assets.Code.Skyless.Game.Config.Configuration": re.compile(
+        r"^(?:StartingVesselName|DiscoveryVesselName)$"
+    ),
+    # Interaction-prompt verbs on the procedural discovery prefabs. The same
+    # field is patched in placed level* objects by the scene extractor, but
+    # the prefabs themselves live in resources.assets and drive the prompt
+    # shown next to unexplored discoveries.
+    "Skyless.Assets.Code.Skyless.Game.Procedural_Generation.SceneBehaviourScripts.DiscoveryBehaviour": re.compile(
+        r"^InteractVerb$"
+    ),
 }
+# ``Quality.Tag`` is shown verbatim as a group heading in the status screens,
+# so only the headings players actually see are extracted. The remaining tags
+# are internal markers (and a few are compared by name in code).
+UI_QUALITY_TAGS = frozenset(
+    {
+        "Your Train",
+        "Your Soul",
+        "Reputations",
+        "Events",
+        "Affiliations",
+        "Loot",
+        "Enemy Loot",
+    }
+)
 
 
 def _ui_text_field(data: Any) -> str | None:
@@ -706,6 +756,62 @@ def _iter_ui_string_list_objects(env: Any):
                 yield obj, type_name, field, index, text
 
 
+def _parse_difficulty_arrays(
+    raw: bytes,
+) -> tuple[int, dict[str, list[str]], int] | None:
+    """Parse the six serialized string arrays on ``DifficultyMenuPresenter``."""
+    offset = DIFFICULTY_ARRAY_OFFSET
+    result: dict[str, list[str]] = {}
+    for field in DIFFICULTY_ARRAY_FIELDS:
+        if offset + 4 > len(raw):
+            return None
+        count = struct.unpack_from("<i", raw, offset)[0]
+        offset += 4
+        if not 0 <= count <= 100:
+            return None
+        values: list[str] = []
+        for _ in range(count):
+            if offset + 4 > len(raw):
+                return None
+            length = struct.unpack_from("<i", raw, offset)[0]
+            offset += 4
+            if not 0 <= length <= 20000 or offset + length > len(raw):
+                return None
+            try:
+                value = raw[offset : offset + length].decode("utf-8")
+            except UnicodeDecodeError:
+                return None
+            values.append(value)
+            offset = (offset + length + 3) & ~3
+        result[field] = values
+    return DIFFICULTY_ARRAY_OFFSET, result, offset
+
+
+def _iter_difficulty_arrays(env: Any):
+    """Yield ``(object, type name, field, index, text)`` for difficulty values."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = _script_full_name(obj)
+        except Exception:
+            continue
+        if full_name != DIFFICULTY_TYPE:
+            continue
+        try:
+            parsed = _parse_difficulty_arrays(obj.get_raw_data())
+        except Exception:
+            continue
+        if parsed is None:
+            continue
+        _, arrays, _ = parsed
+        type_name = full_name.rsplit(".", 1)[-1]
+        for field, values in arrays.items():
+            for index, text in enumerate(values):
+                if _has_letters(text):
+                    yield obj, type_name, field, index, text
+
+
 _PATH_TOKEN = re.compile(r"([^.\[\]]+)|\[(\d+)\]")
 
 
@@ -801,6 +907,16 @@ def iter_ui_entries(assets_path: Path | str) -> Iterator[dict[str, Any]]:
                 "key": key,
                 "db": "ui",
                 "ctx": f"{type_name}#{obj.path_id}.{path}",
+                "en": text,
+                "hash": sha256_text(text),
+                "sig": signature(text),
+            }
+        for obj, type_name, field, index, text in _iter_difficulty_arrays(env):
+            key = f"ui:{type_name}#{obj.path_id}.{field}[{index}]"
+            yield {
+                "key": key,
+                "db": "ui",
+                "ctx": f"{type_name}#{obj.path_id}.{field}[{index}]",
                 "en": text,
                 "hash": sha256_text(text),
                 "sig": signature(text),
@@ -969,6 +1085,60 @@ def apply_ui_translations(
             _set_tree_value(tree, path, translation)
         obj.save_typetree(tree)
         report["applied"] += len(updates)
+
+    array_updates: dict[
+        tuple[str, int], tuple[Any, dict[str, dict[int, str]]]
+    ] = {}
+    for obj, type_name, field, index, source in _iter_difficulty_arrays(env):
+        key = f"ui:{type_name}#{obj.path_id}.{field}[{index}]"
+        report["seen"].add(key)
+        entry = translations.get(key)
+        if entry is None:
+            report["missing"] += 1
+            continue
+        translation = entry.get("uk", entry.get("translation"))
+        if not isinstance(translation, str) or not translation.strip():
+            report["skipped"] += 1
+            continue
+        if translation == source:
+            report["unchanged"] += 1
+            continue
+        if not force and entry.get("hash") and entry["hash"] != sha256_text(source):
+            report["stale"].append(key)
+            continue
+        ok, reason = validate_translation(source, translation, entry.get("sig"))
+        if not ok:
+            report["invalid"].append({"key": key, "reason": reason})
+            continue
+        asset_name = Path(getattr(obj.assets_file, "name", "")).name
+        _, fields = array_updates.setdefault(
+            (asset_name, obj.path_id), (obj, {})
+        )
+        fields.setdefault(field, {})[index] = translation
+
+    for obj, fields in array_updates.values():
+        raw = obj.get_raw_data()
+        parsed = _parse_difficulty_arrays(raw)
+        if parsed is None:
+            continue
+        start, arrays, end = parsed
+        for field, values in fields.items():
+            target = arrays.get(field)
+            if target is None:
+                continue
+            for index, translation in values.items():
+                if index < len(target):
+                    target[index] = translation
+        buffer = b""
+        for field in DIFFICULTY_ARRAY_FIELDS:
+            values = arrays[field]
+            buffer += struct.pack("<i", len(values))
+            for value in values:
+                encoded = value.encode("utf-8")
+                buffer += struct.pack("<i", len(encoded)) + encoded
+                buffer += b"\x00" * ((4 - len(encoded) % 4) % 4)
+        obj.set_raw_data(raw[:start] + buffer + raw[end:])
+        report["applied"] += sum(len(values) for values in fields.values())
 
     return report
 

@@ -97,6 +97,40 @@ def _append(resource: Path, data: bytes) -> int:
     return offset
 
 
+def _verify_video(
+    assets: Path,
+    resource: Path,
+    data_dir: Path,
+    offset: int,
+    size: int,
+    replacement: bytes,
+) -> None:
+    """Re-read the patched clip and payload to catch a bad offset/size write."""
+    env, _ = core.load_unity_env(assets, data_dir)
+    try:
+        _, tree = _find_clip(env)
+        external = tree.get("m_ExternalResources") or {}
+        actual_offset = int(external.get("m_Offset", -1))
+        actual_size = int(external.get("m_Size", -1))
+    finally:
+        core.close_unity_env(env)
+    if actual_offset != offset or actual_size != size:
+        raise RuntimeError(
+            "VideoClip metadata was not updated correctly "
+            f"(offset {actual_offset}, size {actual_size}; expected {offset}, {size})."
+        )
+    with resource.open("rb") as handle:
+        handle.seek(offset)
+        written = handle.read(size)
+    if len(written) != size:
+        raise RuntimeError(
+            f"resources.resource is shorter than the new video payload "
+            f"({len(written)} of {size} bytes)."
+        )
+    if written != replacement:
+        raise RuntimeError("The video payload in resources.resource does not match the replacement.")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     game_dir = args.game_dir.resolve()
@@ -196,6 +230,12 @@ def main(argv: list[str] | None = None) -> int:
             raise RuntimeError(f"append offset changed: {actual} != {new_offset}")
     core.write_bytes_atomic(assets, assets_bytes)
     core.mark_patched(backup_dir, assets_bytes)
+
+    try:
+        _verify_video(assets, resource, data_dir, new_offset, new_size, replacement)
+    except Exception as exc:
+        print(f"! Video verification failed: {exc}")
+        return 3
 
     manifest = core.read_manifest(backup_dir)
     manifest["video"] = {

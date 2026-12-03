@@ -302,7 +302,7 @@ TRANSLATABLE_FIELDS = {
     'BuyMessage', 'SellMessage', 'SaleDescription', 'SatisfactionMessage',
     'CustomLockedMessage', 'CustomUnlockedMessage', 'CompletionMessage',
     'CharacterCreationPageText', 'EndPageText', 'FrontPageText', 'Message',
-    'AvailableAt'
+    'AvailableAt', 'Tag'
 }
 
 class CSharpBinaryReader:

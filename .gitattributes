@@ -4,3 +4,7 @@
 # Windows batch files must keep CRLF so cmd.exe parses them correctly
 *.cmd text eol=crlf
 *.bat text eol=crlf
+
+# Video payloads are binary: never apply text/line-ending normalisation.
+*.m4v binary
+*.mp4 binary

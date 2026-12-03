@@ -2139,7 +2139,7 @@
 {"key":"code:f91154d24d95bebc","hash":"f91154d24d95bebc45d1521810e2b741544401b36f03666daf228c4c908d2454","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"ПЇВ «Циммерман»"}
 {"key":"code:e0b6bedfe0cd7267","hash":"e0b6bedfe0cd7267f73d0e32c14eb3f310dab90a510da5242a6b6353d6957ac9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"ПЇВ «фон Кнут»"}
 {"key":"code:995adf8b89bbe70b","hash":"995adf8b89bbe70b6f5478b2cd6bd763cd4813995f887953179635c83369de57","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"ПЇВ «Клен»"}
-{"key":"code:035eb6c3622ca8ee","hash":"035eb6c3622ca8ee7745ef4118d46bc840d52adc737fa1a95717076d987fa877","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
+{"key":"code:035eb6c3622ca8ee","hash":"035eb6c3622ca8ee7745ef4118d46bc840d52adc737fa1a95717076d987fa877","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Орфей"}
 {"key":"code:6eabc6779361033e","hash":"6eabc6779361033ef6cc47398e3f974fc9b65197d85b2cb8835d0b5de28b40c7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Озімандій"}
 {"key":"code:2e7041b7d708dfe8","hash":"2e7041b7d708dfe8714bc27f4a0e339332d63be7d215820865a9793e11533347","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:8700a3c113637fc2","hash":"8700a3c113637fc22eb400c71ce9387fb44365d3b858e6b5756ccae4c5bdd545","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
@@ -2801,9 +2801,9 @@
 {"key":"code:1cf8029808001218","hash":"1cf802980800121846e65f95af2c7fab76c7b824fa0cfc0cae3e07a7dcc0f47e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"не можна відмовитися від персони, перебуваючи в екземплярі"}
 {"key":"code:cdcc0bcec1729d71","hash":"cdcc0bcec1729d716719934e5c989799782914c21d219f8233bcdfa8d8146354","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ви можете екіпірувати лише «Речі»"}
 {"key":"code:adfcdbbbe4ad6758","hash":"adfcdbbbe4ad67589f89fc92df547da7833ee8f95f420b6f4781c3b108aada2a","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"або цього у вас немає, або це не можна екіпірувати"}
-{"key":"code:1a554a0684473f6c","hash":"1a554a0684473f6ce6d1f8542f2dc83576fa3df4d9d166d0cd611f1c1f2c4431","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"немає комірки"}
+{"key":"code:1a554a0684473f6c","hash":"1a554a0684473f6ce6d1f8542f2dc83576fa3df4d9d166d0cd611f1c1f2c4431","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"немає слота"}
 {"key":"code:842b8df93874ca51","hash":"842b8df93874ca519bed2e6ab9ded1a67732a50577cb6b822165e7196969ab13","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"ви маєте перебувати в "}
-{"key":"code:b1e6b7ae58158e7e","hash":"b1e6b7ae58158e7eb96fa79ea8ab611a71fe0f0ebcf401920b502e3eb1b6d9ac","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":" , щоб змінити вміст комірки "}
+{"key":"code:b1e6b7ae58158e7e","hash":"b1e6b7ae58158e7eb96fa79ea8ab611a71fe0f0ebcf401920b502e3eb1b6d9ac","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":" , щоб змінити вміст слота "}
 {"key":"code:dce426650e38f73d","hash":"dce426650e38f73de438a0a14b50d030aa7d256f7654c7176e05f466a0167555","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":" слот"}
 {"key":"code:162624b0a59f2f88","hash":"162624b0a59f2f88d61617ab1e7c5d485b5fc15d147f23a251c390fe1df4b596","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"не можна знімати предмети з ексклюзивних категорій"}
 {"key":"code:06363555054de198","hash":"06363555054de198a87c4c743572dd5113a5fa5d298b9478a30c29ebb9d38b97","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
