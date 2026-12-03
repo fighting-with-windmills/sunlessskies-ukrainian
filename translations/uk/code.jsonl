@@ -1172,8 +1172,8 @@
 {"key":"code:9e79e595c1eb3cea","hash":"9e79e595c1eb3ceaa07196602a5fa40ef3b583d432f06e2a2303c749c865ab7c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"вийти з гри"}
 {"key":"code:e2d0a54968ead24e","hash":"e2d0a54968ead24efc0dffa6ac78fc606dceec34a0f586177a74a54cc2272cf8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видалити"}
 {"key":"code:cf14cd93660661e8","hash":"cf14cd93660661e863306607c8066b1aa19e57839c72e0111f164c6e60059266","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"нова гра"}
-{"key":"code:3b43be1cf024e243","hash":"3b43be1cf024e243dc12e2d7bc98bf9991455bab005bd5216a967bd78d69426d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Якщо ви загинете, продовжити гру можна буде лише за нового капітана."}
-{"key":"code:c0322b5f6b966bcf","hash":"c0322b5f6b966bcf85301e116ccf453d293be29424c42547f90858fc8908b93d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Якщо ви загинете, ви зможете завантажити збереження або продовжити гру за нового капітана."}
+{"key":"code:3b43be1cf024e243","hash":"3b43be1cf024e243dc12e2d7bc98bf9991455bab005bd5216a967bd78d69426d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Загибель означає гру за нового капітана."}
+{"key":"code:c0322b5f6b966bcf","hash":"c0322b5f6b966bcf85301e116ccf453d293be29424c42547f90858fc8908b93d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Загибель: завантажити збереження або грати за нового капітана."}
 {"key":"code:6fc6c849af7510ed","hash":"6fc6c849af7510ed367ac6d8fa600a074e59f68d81c29815e7f1cccd2c939772","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"— або —"}
 {"key":"code:18d1ca18ecfe6a7d","hash":"18d1ca18ecfe6a7d61dc15ffb563e06808984df7a61761edcea46711456c312c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"кампанія спадщини"}
 {"key":"code:9ec478bb7994490e","hash":"9ec478bb7994490ea7838591adda0d54e54546193f523d864d1d458d0a13c36c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"милосердна кампанія"}

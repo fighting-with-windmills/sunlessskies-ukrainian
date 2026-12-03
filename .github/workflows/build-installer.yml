@@ -59,40 +59,8 @@ jobs:
             Write-Warning "No translation files yet; the archive will not contain a localization."
             exit 0
           }
-
-          $keys = @{}
-          $translated = 0
-          $empty = 0
-          foreach ($file in $files) {
-            $lineNumber = 0
-            foreach ($line in Get-Content $file.FullName -Encoding UTF8) {
-              $lineNumber++
-              if (-not $line.Trim()) { continue }
-              try {
-                $entry = $line | ConvertFrom-Json
-              } catch {
-                throw "$($file.Name):${lineNumber}: invalid JSON"
-              }
-              if (-not $entry.key -or $entry.key -isnot [string]) {
-                throw "$($file.Name):${lineNumber}: missing key"
-              }
-              if ($keys.ContainsKey($entry.key)) {
-                throw "$($file.Name):${lineNumber}: duplicate key $($entry.key)"
-              }
-              $keys[$entry.key] = $true
-              if ($entry.PSObject.Properties.Name -contains "en") {
-                throw "$($file.Name):${lineNumber}: English source must not be committed"
-              }
-              if ($entry.PSObject.Properties.Name -notcontains "uk") {
-                throw "$($file.Name):${lineNumber}: missing uk field"
-              }
-              if ($entry.uk -isnot [string]) {
-                throw "$($file.Name):${lineNumber}: uk must be a string"
-              }
-              if ($entry.uk.Trim()) { $translated++ } else { $empty++ }
-            }
-          }
-          Write-Host "JSONL OK: $($files.Count) files, $($keys.Count) keys, $translated translated, $empty untranslated"
+          python tools/validate_jsonl.py translations/uk
+          if ($LASTEXITCODE -ne 0) { throw "Translation validation failed" }
 
       - name: Build the installer archive
         shell: pwsh
