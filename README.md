@@ -127,6 +127,16 @@ python -m venv .venv
 
 Результат — `work/eval/blind.md` (оцінювати, не підглядаючи в `mapping.json`).
 
+Експериментальний переклад іншою моделлю — в окремій теці, без зміни канону:
+
+```bash
+.venv\Scripts\python tools\alt_translations.py init --dir work\alt\gemini-4-argon --db events
+.venv\Scripts\python tools\translate_batch.py --db events --model gemini-4-argon --translations work\alt\gemini-4-argon --limit-words 30000
+.venv\Scripts\python tools\compare_translations.py --alt work\alt\gemini-4-argon --db events
+```
+
+Звіт: `work\alt\gemini-4-argon\comparison.md`. Деталі — [`docs/alt-translation.md`](docs/alt-translation.md).
+
 Публічний JSONL **не містить англійського тексту**: лише ключ, SHA-256
 джерела та підпис (теги, плейсхолдери, структура JSON). Це дозволяє
 перевіряти застарілість і збереження розмітки, не розповсюджуючи тексти гри.
@@ -176,6 +186,8 @@ python -m venv .venv
 | `tools/video.py` | Заміна вступного відео у `resources.resource` |
 | `tools/translate_batch.py` | Пакетний переклад через OpenCode Go API + лог витрат |
 | `tools/eval_models.py` | Сліпий тест моделей на власній вибірці |
+| `tools/alt_translations.py` | Окрема тека перекладу для експериментів з моделлю |
+| `tools/compare_translations.py` | Порівняння канону й альтернативного перекладу |
 | `tools/qa.py` | Консистентність: дублікати, глосарій, кальки, довжини |
 | `docs/style-guide.md` | Регістри, лексика, типографіка, чекліст |
 | `docs/glossary.tsv` | Машиночитний глосарій (ен → ук + заборонені варіанти) |
@@ -218,7 +230,7 @@ CI (`.github/workflows/build-installer.yml`) робить те саме на
 - [x] Статичні підписи UI: 789 з 790 (одне службове поле).
 - [x] Усі 9 баз перекладено: `events` 39 347/39 884 (решта — чисті
       плейсхолдери `[qvd:…]`), `qualities` 5 646/5 646, малі бази — повністю.
-      Разом **50 647 з 52 555 ключів (96,4%)**.
+      Разом **50 648 з 52 555 ключів (96,4%)**.
 - [x] Перевірено в запущеній грі: меню, екран події та тексти рендеряться
       українською, гра стабільна.
 - [x] Пакетний конвеєр (`translate_batch.py`), чанковий переклад великих JSON

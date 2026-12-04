@@ -188,6 +188,9 @@ class GoClient:
                 ) from exc
             except urllib.error.URLError as exc:
                 raise GoError(f"network error: {exc.reason}") from exc
+            except OSError as exc:
+                # Read timeouts, connection resets and TLS errors surface here.
+                raise GoError(f"network error: {exc}") from exc
 
         try:
             raw_body, allowance = post(request_body)

@@ -313,7 +313,7 @@ def translate_batch(
                 )
             except go_api.GoError as exc:
                 last_error = exc
-                if exc.status in (429, 500, 502, 503, 504):
+                if exc.status is None or exc.status in (429, 500, 502, 503, 504):
                     time.sleep(3 * (attempt + 1))
                     continue
                 raise
