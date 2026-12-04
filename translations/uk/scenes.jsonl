@@ -15,7 +15,7 @@
 {"key":"scenes:level3:TextMeshPro#14808.m_text","hash":"9e8755df750ad564c3c52187a5f257ce06c780d8afc16cde84c623f3adba1b56","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Натяки"}
 {"key":"scenes:level3:TextMeshPro#14809.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level3:TextMeshPro#14810.m_text","hash":"bbdf6f215125d6537ae84f78a29032e22e915dd9771aba6676aab6659c6a8b52","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Дім Жезлів і Ланцюгів"}
-{"key":"scenes:level3:TextMeshPro#14811.m_text","hash":"68119acfd604bb045fcb9bb0ef27fc43626a687780b1997380a746f3a627acf2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Соляне Пограниччя"}
+{"key":"scenes:level3:TextMeshPro#14811.m_text","hash":"68119acfd604bb045fcb9bb0ef27fc43626a687780b1997380a746f3a627acf2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Соляний Рубіж"}
 {"key":"scenes:level3:TextMeshPro#14812.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level3:TextMeshPro#14813.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level3:TextMeshPro#14814.m_text","hash":"5efa20e351d531ce3cb03e49d069930e886807de010d07dc11124dc955c1379e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Тартарон"}
@@ -57,11 +57,11 @@
 {"key":"scenes:level4:TextMeshPro#16344.m_text","hash":"9d58290aff4f068de26a508c46bb7c6d7c3430419cb41aad8f9007b2fa6c9d9f","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Карнас"}
 {"key":"scenes:level4:TextMeshPro#16345.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level4:TextMeshPro#16346.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level4:TextMeshPro#16347.m_text","hash":"9459401ec72dd065e7c1df8ca80cce621dafe2a27df18063da682e4c028107fb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор \nПограниччя"}
+{"key":"scenes:level4:TextMeshPro#16347.m_text","hash":"9459401ec72dd065e7c1df8ca80cce621dafe2a27df18063da682e4c028107fb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор \nРубежу"}
 {"key":"scenes:level4:TextMeshPro#16348.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level4:TextMeshPro#16349.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level4:TextMeshPro#16350.m_text","hash":"55847fe4a3370fabeb797546381a90f92383b726bc8d646b68d33555ef1b5609","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Підвіконня Місяця"}
-{"key":"scenes:level4:TextMeshPro#16351.m_text","hash":"9c184989c50d3027f5d60547a48ab06e177f957f91deaa1055ae87fb00d1bfe0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Деменційне \nПограниччя"}
+{"key":"scenes:level4:TextMeshPro#16351.m_text","hash":"9c184989c50d3027f5d60547a48ab06e177f957f91deaa1055ae87fb00d1bfe0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"??????????? \n?????"}
 {"key":"scenes:level4:TextMeshPro#16352.m_text","hash":"f8221c01378b32cbb2cc7246322cbafc5ed1c2c528f00a6f6894c9fea593cd45","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Спалах"}
 {"key":"scenes:level4:TextMeshPro#16353.m_text","hash":"f4a8d9ce35566756d7aa3b85351a6bd873971e6068a864084212bdfd6daf195b","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Жовтий Місяць"}
 {"key":"scenes:level4:TextMeshPro#16354.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
@@ -86,7 +86,7 @@
 {"key":"scenes:level4:TextMeshPro#16373.m_text","hash":"dac748eab95f4214d59729435f8e99e702bdf22b1b4b7489fe9032be6a6455b9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Світлий шлях"}
 {"key":"scenes:level4:TextMeshPro#16374.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level4:TextMeshPro#16375.m_text","hash":"1922b6eb205c21b4c62c92d2ac64f8dbeebdb26130468cd37439cb5eee939530","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Пояс опівночі"}
-{"key":"scenes:level4:DiscoveryBehaviour#17525.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level4:DiscoveryBehaviour#17525.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level5:TextMeshPro#15662.m_text","hash":"40db5521f2db07ba325ee0c32cbf1374fd10cda31cf1b78386fc291e421bac66","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Трясовина Фейнтера"}
 {"key":"scenes:level5:TextMeshPro#15663.m_text","hash":"69de3aac8d03d16d65678a16bda61ad21189ca896719f648394cb53425a3be66","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ахліс"}
 {"key":"scenes:level5:TextMeshPro#15664.m_text","hash":"4d1f2194a7d2de6b2d3a7dca06884c0c3b042fe5f8e7cc57a5aca4a4d2b84dbb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Мале згасання"}
@@ -114,7 +114,7 @@
 {"key":"scenes:level5:TextMeshPro#15686.m_text","hash":"687edc61a02c76cc49e8035cccf4a28dfb708f5c9b94446303e3144cebd5247e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Тартарські сідала"}
 {"key":"scenes:level5:TextMeshPro#15687.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level5:TextMeshPro#15688.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level5:TextMeshPro#15689.m_text","hash":"9459401ec72dd065e7c1df8ca80cce621dafe2a27df18063da682e4c028107fb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор \nПограниччя"}
+{"key":"scenes:level5:TextMeshPro#15689.m_text","hash":"9459401ec72dd065e7c1df8ca80cce621dafe2a27df18063da682e4c028107fb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор \nРубежу"}
 {"key":"scenes:level5:TextMeshPro#15690.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level5:TextMeshPro#15691.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level5:TextMeshPro#15692.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
@@ -125,7 +125,7 @@
 {"key":"scenes:level5:TextMeshPro#15697.m_text","hash":"12f9227f0359b0a88abc04b5ac81ab7f64c13952781f974b70ce3c4c88351005","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Оселя опівночі"}
 {"key":"scenes:level5:TextMeshPro#15698.m_text","hash":"fabd65f1a28e5e18e38940643b3d9c117c78f6163fd928b7061b372a6127956d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Бурштинове болото"}
 {"key":"scenes:level5:TextMeshPro#15699.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level5:DiscoveryBehaviour#18970.LandmarkName","hash":"ed7d51260f39de66b09a340592800d086ecf41edb5b232374ade52edf901a633","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Зламаний транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level5:DiscoveryBehaviour#18970.LandmarkName","hash":"ed7d51260f39de66b09a340592800d086ecf41edb5b232374ade52edf901a633","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Зламаний транзитний ретранслятор Рубежу"}
 {"key":"scenes:level6:TextMeshPro#10126.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level6:TextMeshPro#10127.m_text","hash":"cbad4f6f2c3f073edac57eb4135bf453d0dd5d47b77cef84480747ac95635507","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Чорна потвора"}
 {"key":"scenes:level6:TextMeshPro#10128.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
@@ -513,7 +513,7 @@
 {"key":"scenes:level16:TextMeshPro#14367.m_text","hash":"527ea011b7c8e3ad06d88bc2266e56d9a96de7ff546f32a3af0e1e89089ecc48","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Звитяга Сзасзора"}
 {"key":"scenes:level16:TextMeshPro#14368.m_text","hash":"4c34a240969093a2cdd1bcb596cd9f09f6771b6b64f820c57a4c8cd17b7ceaae","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Велмут"}
 {"key":"scenes:level16:TextMeshPro#14369.m_text","hash":"07b4a036a9fdb36f1cd25b63821653b9b4a8eda7341c0eeda140aa444c2651c3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Нетермор"}
-{"key":"scenes:level16:TextMeshPro#14370.m_text","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level16:TextMeshPro#14370.m_text","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level16:TextMeshPro#14371.m_text","hash":"dd8459344206c3167b9f29f4b77dee669ca7ae0978fb847ff7fab381c9af39ee","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Персефоніс"}
 {"key":"scenes:level16:TextMeshPro#14372.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level16:TextMeshPro#14373.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
@@ -527,13 +527,13 @@
 {"key":"scenes:level16:TextMeshPro#14381.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level16:TextMeshPro#14382.m_text","hash":"3ae82e9fe2a4cd241bafb2e3980981a5031891c3ec6de54e483ba8bbbbbe67dc","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"На порозі смерті"}
 {"key":"scenes:level16:TextMeshPro#14383.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level16:DiscoveryBehaviour#14504.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level16:DiscoveryBehaviour#14504.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level16:DiscoveryBehaviour#17641.InteractVerb","hash":"b6b243caef1ef4d3b387fade80bd20f38c2b8beb0b3c2cadd3a7aebd19fe0968","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"наблизитися"}
 {"key":"scenes:level17:TextMeshPro#787.m_text","hash":"fb9594c4d012ccde4999b437ad8605a9bacf52052e37d4f0b809a9706912d50a","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Тут дрейфує уламок корабля — ще нещасливіший за вас. «Треба обшукати її, щоб роздобути матеріали для ремонту», — пропонує член екіпажу."}
 {"key":"scenes:level17:TextMeshPro#790.m_text","hash":"2d48c96bbcb08025b8d6f95949b67198adc2608623bbdedbe8471317fb15fab4","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Капітанові дедалі гіршає."}
 {"key":"scenes:level17:TextMeshPro#791.m_text","hash":"bac9d0c58cce064e230f7de8f8b5a5984dcad8557ead0b598974c5aac1141ce8","sig":{"kind":"text","tags":["</i>","<i>"],"placeholders":[]},"uk":"Як старший офіцер, ви — надія екіпажу. Найближча станція — Новий Вінчестер. Чи зумієте ви безпечно доправити туди <i>Орфей</i>?"}
 {"key":"scenes:level17:TextMeshPro#792.m_text","hash":"208054b4436d0cbb92e8eeee50e61425d905fabd532a0b0fc5b741cbabda06c2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Уламки й непотріб, що випали з якогось загубленого локомотива. Можливо, вам вдасться знайти щось корисне."}
-{"key":"scenes:level17:TextMeshPro#793.m_text","hash":"0e1de17a3f5d08dda34edea4a282cc137d2f29fd2fae2fad8f345de35ca17f26","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ви повернулися до Пограниччя: дикого, позбавленого сонця простору небес. Нового рубежу Лондона. Небесного саду, що буйно розрісся."}
+{"key":"scenes:level17:TextMeshPro#793.m_text","hash":"0e1de17a3f5d08dda34edea4a282cc137d2f29fd2fae2fad8f345de35ca17f26","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ви повернулися до Рубежу: дикого, позбавленого сонця простору небес. Нового рубежу Лондона. Небесного саду, що буйно розрісся."}
 {"key":"scenes:level17:TextMeshPro#794.m_text","hash":"d6fa5ceded7be9da6926f5908f921ea998280d28addf2854ea7d71d07465634d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Подорож назад із Блакитного Царства видалася бурхливою. Ваш локомотив пошкоджено, а капітанку Вітлок тяжко поранено."}
 {"key":"scenes:level17:TextMeshProUGUI#795.m_text","hash":"80e0de86ecdebb4c480c026a397f089ed8284f5558ef0b4ded8fb41ce9c13db6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"основний вогонь:"}
 {"key":"scenes:level17:TextMeshProUGUI#796.m_text","hash":"d4a393f70ee6989a36dd0c6231698728b261698d63ddef7722b50a4af896aba9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Натисніть        , щоб відіслати розвідника\n(витрачаються припаси)"}
@@ -769,9 +769,9 @@
 {"key":"scenes:level24:TextMeshPro#17926.m_text","hash":"f8a23b4dcf00e4c4c1a8c8c0466ac968935212b08f51dc80e19727ca24df34a6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Брама Імператриці"}
 {"key":"scenes:level24:TextMeshPro#17927.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level24:TextMeshPro#17928.m_text","hash":"2f1cb3f62b752f6b245f4e175feede51c5b64b4406db6813ba22e3f9ab4217a2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Маленький Ніс"}
-{"key":"scenes:level24:TextMeshPro#17929.m_text","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level24:TextMeshPro#17929.m_text","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level24:TextMeshPro#17930.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level24:DiscoveryBehaviour#18061.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level24:DiscoveryBehaviour#18061.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level24:DiscoveryBehaviour#18840.InteractVerb","hash":"b6b243caef1ef4d3b387fade80bd20f38c2b8beb0b3c2cadd3a7aebd19fe0968","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"наблизитися"}
 {"key":"scenes:level3:PortBehaviour#15888.LandmarkName","hash":"ff7a0f33d1fcb6395aa0266081d082ef3853efcb35eba5c3cb6df71f45f79431","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Піранезі"}
 {"key":"scenes:level3:PortBehaviour#15888.LandmarkDescription","hash":"86642f672c0a575f45b20491eea2a3ebf65beb862556abc9f91b6a2c8b778961","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Неможлива в’язниця. Дотримуйтеся її законів — або вас поховають заживо."}
@@ -821,7 +821,7 @@
 {"key":"scenes:level9:PortBehaviour#16901.LandmarkDescription","hash":"f91a3f58b3c8a100cb28e0203d516ea7367db78ff15dcced3a3b0772d7e3e953","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Крихітна колонія в самотній грибній пустці."}
 {"key":"scenes:level9:LabelBehavior#17353.LandmarkName","hash":"f6a16988420a500d42222a35b7f290845721094cb17cfc2163b74894f7019b08","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Пустка ван Зессена"}
 {"key":"scenes:level10:PortBehaviour#9198.LandmarkName","hash":"23c127592acd99d6683359d71e30780a27f8d48bc616dd9ea616767baf1f9f14","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Будинок компанії"}
-{"key":"scenes:level10:PortBehaviour#9198.LandmarkDescription","hash":"98ce87d4e35447c657a82acb3a20752051ab114ad824e867d546d3bedb07658f","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Штаб-квартира компанії «Віндворд» — лондонського представництва в Пограниччі."}
+{"key":"scenes:level10:PortBehaviour#9198.LandmarkDescription","hash":"98ce87d4e35447c657a82acb3a20752051ab114ad824e867d546d3bedb07658f","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Штаб-квартира компанії «Віндворд» — лондонського представництва на Рубежі."}
 {"key":"scenes:level10:LabelBehavior#9350.LandmarkName","hash":"72c80eadeb0cef817efb7989e582eeaa77ac4c57bc1e570c1f7c87a74c178fbd","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Форум Бенкрофта"}
 {"key":"scenes:level10:LabelBehavior#9360.LandmarkName","hash":"655e8886c1d0bd2f9992aac5eed61c26b10b40b1fc390d5d7d74b376e24a6b6b","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Гін Траппісто"}
 {"key":"scenes:level10:LabelBehavior#9418.LandmarkName","hash":"636f8e23c990e4497339cd81fc1af2328ad33c834ee1ff8fd58da5b8fe1d227b","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Сади Кісіґара"}
@@ -830,7 +830,7 @@
 {"key":"scenes:level10:LabelBehavior#9480.LandmarkName","hash":"4e88210a4d9effc031f6653bcf5bdc4156ac85cb4fd2b64c0c377115744ade30","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Архів Ґабріеля"}
 {"key":"scenes:level10:LabelBehavior#10612.LandmarkName","hash":"7f17aa1429d41ea2c6f0a4e36b91f50d06c4494097fabffa15dd4a19753c53f1","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Горнило Годжеса"}
 {"key":"scenes:level10:PortBehaviour#10631.LandmarkName","hash":"19ad65c9350b718055a98c28f07f97ce376e245c1c320010e352e507c65925e5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Новий Вінчестер"}
-{"key":"scenes:level10:PortBehaviour#10631.LandmarkDescription","hash":"0c46c6560915a856b0e2e567f8c98ae3098b7ddddda3bec740bc3de5be6cb53f","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Найбільший порт Пограниччя, за який змагаються незалежні Клепальники й вірні Лондону Димарі."}
+{"key":"scenes:level10:PortBehaviour#10631.LandmarkDescription","hash":"0c46c6560915a856b0e2e567f8c98ae3098b7ddddda3bec740bc3de5be6cb53f","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Найбільший порт Рубежу, за який змагаються незалежні Клепальники й вірні Лондону Димарі."}
 {"key":"scenes:level10:LabelBehavior#10874.LandmarkName","hash":"b4601987004960047de9c5bbe4ec966c3f91ad069f19ce078c36ea98840a2b03","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Янгсфанд"}
 {"key":"scenes:level10:LabelBehavior#10889.LandmarkName","hash":"def8272e7c75e7fc472f8bbe12713bf791d3fd0fbbc7b1a92ec0ed8f89c2bbb9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Вузький прохід Scamp"}
 {"key":"scenes:level10:LabelBehavior#11289.LandmarkName","hash":"6018a12feea9178a714c987d1dc4d7172457775df291d7831f2efa78627f90fa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Самогонний апарат Кантора"}
@@ -972,7 +972,7 @@
 {"key":"scenes:level16:LabelBehavior#17595.LandmarkName","hash":"527ea011b7c8e3ad06d88bc2266e56d9a96de7ff546f32a3af0e1e89089ecc48","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Звитяга Сзасзора"}
 {"key":"scenes:level16:LabelBehavior#17596.LandmarkName","hash":"4c34a240969093a2cdd1bcb596cd9f09f6771b6b64f820c57a4c8cd17b7ceaae","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Велмут"}
 {"key":"scenes:level16:LabelBehavior#17603.LandmarkName","hash":"07b4a036a9fdb36f1cd25b63821653b9b4a8eda7341c0eeda140aa444c2651c3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Нетермор"}
-{"key":"scenes:level16:LabelBehavior#17623.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level16:LabelBehavior#17623.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}
 {"key":"scenes:level16:LabelBehavior#17636.LandmarkName","hash":"dd8459344206c3167b9f29f4b77dee669ca7ae0978fb847ff7fab381c9af39ee","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Персефоніс"}
 {"key":"scenes:level16:LabelBehavior#17767.LandmarkName","hash":"84a9854244bf375256aac685fe251daa22554378fbbb1d7a73a98184248715f7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Схили Ніси"}
 {"key":"scenes:level16:LabelBehavior#17817.LandmarkName","hash":"12a8536af53643b1a868956ea8bef2493424e57322f14ce24b24eb5e4a65996e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Біла криниця"}
@@ -985,7 +985,7 @@
 {"key":"scenes:level20:PortBehaviour#10164.LandmarkName","hash":"ecc0e7dc084f141b29479058967d0bc07dee25d9690a98ee4e6fdad5168274d7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Лондон"}
 {"key":"scenes:level20:PortBehaviour#10164.LandmarkDescription","hash":"920d5d7b7ae80ccf8415b3a5c428cd999cc74eec2ce7bb927ac3c7abf157c4d4","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Скляно-сталеве серце нової Британської імперії та осідок Її Оновленої Величності королеви Вікторії."}
 {"key":"scenes:level20:PortBehaviour#10363.LandmarkName","hash":"17bac3a7fdcf58f8d899e6faec92b31dffabeef9777efa0afa391d5bb3845bf1","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Лісопильна компанія «Дотепність і оцет»"}
-{"key":"scenes:level20:PortBehaviour#10363.LandmarkDescription","hash":"dd71723b0b85bfd589a0955e1c65ecde36e4386cf17e9f701e8972837f2c0bc7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Головна контора лісопромислового підприємства, що завозить бронзове дерево з Пограниччя."}
+{"key":"scenes:level20:PortBehaviour#10363.LandmarkDescription","hash":"dd71723b0b85bfd589a0955e1c65ecde36e4386cf17e9f701e8972837f2c0bc7","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Головна контора лісопромислового підприємства, що завозить бронзове дерево з Рубежу."}
 {"key":"scenes:level20:LabelBehavior#10407.LandmarkName","hash":"a0a3b6185c2f3f1d0e2fdd29c70690b8f0978772491d04581e63a554b40775fc","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Станція Святого Домініка"}
 {"key":"scenes:level20:LabelBehavior#10592.LandmarkName","hash":"5455edd952e24d296b74daf1bec41694c7d09d74b4b569de8242586c1920edb4","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Міністерства"}
 {"key":"scenes:level20:LabelBehavior#10863.LandmarkName","hash":"de0f84d1908c05a34549dc3e653603119c8325216bedbb28c2f8c29e19b0ef26","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Верфі «Сапфір і Сталь»"}
@@ -1103,4 +1103,4 @@
 {"key":"scenes:level24:PortBehaviour#20857.LandmarkDescription","hash":"680eaee5db5afdeecc7ee9166e51ead022523ed381163b307206aaeac604b8d8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Задимлений робочий світ, чия праця обертає колеса імперії."}
 {"key":"scenes:level24:LabelBehavior#21019.LandmarkName","hash":"f8a23b4dcf00e4c4c1a8c8c0466ac968935212b08f51dc80e19727ca24df34a6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Брама Імператриці"}
 {"key":"scenes:level24:LabelBehavior#21305.LandmarkName","hash":"2f1cb3f62b752f6b245f4e175feede51c5b64b4406db6813ba22e3f9ab4217a2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Маленький Ніс"}
-{"key":"scenes:level24:LabelBehavior#21556.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Пограниччя"}
+{"key":"scenes:level24:LabelBehavior#21556.LandmarkName","hash":"f8be30841de9953738cd37e9d7f7babc8f0eec3e93839def7b37d1a0e07367c0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Рубежу"}

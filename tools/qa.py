@@ -224,7 +224,17 @@ def main(argv: list[str] | None = None) -> int:
                         )
             if term_en in UI_STOP_TERMS:
                 continue
-            if not translation_has_term(uk, term_uk):
+            stems = []
+            stem_match = re.search(r"stems=([^\s;]+)", note or "")
+            if stem_match:
+                stems = [stem for stem in stem_match.group(1).split("|") if stem]
+            # Some Ukrainian terms inflect with a different stem
+            # (Рубіж -> Рубежу, Рубежем), so the glossary may list stems.
+            if stems:
+                found = any(stem.casefold() in uk.casefold() for stem in stems)
+            else:
+                found = translation_has_term(uk, term_uk)
+            if not found:
                 warnings.append(
                     {
                         "kind": "glossary-missing",
