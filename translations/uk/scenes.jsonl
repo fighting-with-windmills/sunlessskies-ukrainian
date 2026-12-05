@@ -643,7 +643,7 @@
 {"key":"scenes:level21:DiscoveryBehaviour#19031.LandmarkName","hash":"64fe5dd302163d70d62dbdf32fd3fb9676a9112d7b621bf13ce8b4ada374bb25","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Транзитний ретранслятор Елевтерії"}
 {"key":"scenes:level21:DiscoveryBehaviour#19031.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
 {"key":"scenes:level22:TextMeshPro#11554.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
-{"key":"scenes:level22:TextMeshPro#11555.m_text","hash":"afd90e5bb7b905c2b78d25097e5cffcd15f08dff92d5df2acb7da626a4b5ab75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Шторм, що Говорить"}
+{"key":"scenes:level22:TextMeshPro#11555.m_text","hash":"afd90e5bb7b905c2b78d25097e5cffcd15f08dff92d5df2acb7da626a4b5ab75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Буря, Що Промовляє"}
 {"key":"scenes:level22:TextMeshPro#11556.m_text","hash":"5b91d95f318d927b53dbf90620da53591787310ea9466fbd3ddc979853d68827","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Наділ Дунча"}
 {"key":"scenes:level22:TextMeshPro#11557.m_text","hash":"f5446e7453ab8536dc070da641bd072601887a4e8cf215a2c9d2a91c933f8069","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"тестова мітка"}
 {"key":"scenes:level22:TextMeshPro#11558.m_text","hash":"16c2bc186f92679b35a714e4133b71d598ec3aeba97254fe21b50b0ff29439b1","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Гамбіт Кенбека"}
@@ -1030,7 +1030,7 @@
 {"key":"scenes:level21:LabelBehavior#19552.LandmarkName","hash":"eae57e978b0ac6cd181d43ffb0f0f7d370f7ae565946db3e66ada8e91a5903eb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Перепона Деніела"}
 {"key":"scenes:level21:LabelBehavior#19791.LandmarkName","hash":"a7dc50c2802bd62ef2b5f411fa5058054c35044f77948c7319814f3d7f6ac5c5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ворлбері-над-Морем"}
 {"key":"scenes:level21:LabelBehavior#19910.LandmarkName","hash":"c13cd575630247c927c4a7a95635eedda65f3aa58e803fd8892b4f910c686e4e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Проріз Сміта"}
-{"key":"scenes:level22:LabelBehavior#11744.LandmarkName","hash":"afd90e5bb7b905c2b78d25097e5cffcd15f08dff92d5df2acb7da626a4b5ab75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Шторм, що Говорить"}
+{"key":"scenes:level22:LabelBehavior#11744.LandmarkName","hash":"afd90e5bb7b905c2b78d25097e5cffcd15f08dff92d5df2acb7da626a4b5ab75","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Буря, Що Промовляє"}
 {"key":"scenes:level22:PortBehaviour#11920.LandmarkName","hash":"f3ccff400d586c2118c7d73fd375cbc081626c062bef1764d14e4d500bcae628","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Мавзолей"}
 {"key":"scenes:level22:PortBehaviour#11920.LandmarkDescription","hash":"5b7659b16bfe0dbfb30bee8cefa5fd62a52fdcfc5cf53a2f3ea110ee9301c132","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Усипальниця принца-консорта та інших улюблених покійників Лондона."}
 {"key":"scenes:level22:LabelBehavior#11947.LandmarkName","hash":"5b91d95f318d927b53dbf90620da53591787310ea9466fbd3ddc979853d68827","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Наділ Дунча"}

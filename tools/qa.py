@@ -272,8 +272,12 @@ def main(argv: list[str] | None = None) -> int:
 
         # 6. canonical proper names must not stay in Latin script
         for name_en, _name_uk in names:
-            if len(name_en) >= 4 and re.search(
-                rf"(?<![A-Za-z]){re.escape(name_en)}(?![A-Za-z])", uk
+            if (
+                len(name_en) >= 4
+                and name_en in uk
+                and re.search(
+                    rf"(?<![A-Za-z]){re.escape(name_en)}(?![A-Za-z])", uk
+                )
             ):
                 warnings.append(
                     {
