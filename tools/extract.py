@@ -177,6 +177,37 @@ def main(argv: list[str] | None = None) -> int:
         total_chars += sum(len(e["en"]) for e in scene_entries)
         print(f"  {'scenes':10s} {len(scene_entries):>6} entries  (level* scene text)")
 
+    from tools import scenedata
+
+    chart_entries = list(scenedata.iter_entries(assets))
+    if chart_entries:
+        core.write_jsonl(args.source_dir / "scenedata.jsonl", chart_entries)
+        if not args.no_csv:
+            with open(args.csv_dir / "scenedata.csv", "w", encoding="utf-8-sig", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=["key", "db", "ctx", "en", "uk"])
+                writer.writeheader()
+                for entry in chart_entries:
+                    writer.writerow(
+                        {
+                            "key": entry["key"],
+                            "db": entry["db"],
+                            "ctx": entry["ctx"],
+                            "en": entry["en"],
+                            "uk": "",
+                        }
+                    )
+        if args.skeleton_dir:
+            _, kept = core.write_skeleton_jsonl(
+                args.skeleton_dir / "scenedata.jsonl", chart_entries
+            )
+            kept_total += kept
+        total_entries += len(chart_entries)
+        total_chars += sum(len(e["en"]) for e in chart_entries)
+        print(
+            f"  {'scenedata':10s} {len(chart_entries):>6} entries  "
+            "(chart labels/descriptions)"
+        )
+
     dll = core.find_managed_dll(assets.parent.parent)
     if dll.is_file():
         code_entries = list(core.iter_code_entries(dll))

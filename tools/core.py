@@ -1197,6 +1197,25 @@ def _iter_scene_objects(env: Any):
             text = tree.get(name)
             if isinstance(text, str) and _has_letters(text):
                 yield obj, type_name, name, text
+        replacement = tree.get("MessageReplacement")
+        if isinstance(replacement, Mapping):
+            for collection_index, collection in enumerate(
+                replacement.get("MessageCollection") or []
+            ):
+                if not isinstance(collection, Mapping):
+                    continue
+                for message_index, data in enumerate(collection.get("MessageData") or []):
+                    if not isinstance(data, Mapping):
+                        continue
+                    text = data.get("Message")
+                    if isinstance(text, str) and _has_letters(text):
+                        yield (
+                            obj,
+                            type_name,
+                            "MessageReplacement.MessageCollection"
+                            f"[{collection_index}].MessageData[{message_index}].Message",
+                            text,
+                        )
         for index, entry in enumerate(tree.get("AwardQualities") or []):
             if not isinstance(entry, dict):
                 continue
@@ -1652,10 +1671,15 @@ def patch_assets(
 
     env, resfile = load_unity_env(source_path, data_dir)
     try:
+        from tools import scenedata
+
         changed = set_text_assets(env, patched, original)
         ui_report = apply_ui_translations(env, translations, force=force)
         seen_keys.update(ui_report.pop("seen"))
         reports["ui"] = ui_report
+        scenedata_report = scenedata.apply_to_env(env, translations, force=force)
+        seen_keys.update(scenedata_report.pop("seen"))
+        reports["scenedata"] = scenedata_report
         reports["_unused_translation_keys"] = sorted(set(translations) - seen_keys)
         font_report = (
             patch_font_fallbacks(env, resfile)
@@ -1664,7 +1688,12 @@ def patch_assets(
         )
         data = (
             resfile.save()
-            if (changed or ui_report["applied"] or font_report["changes"])
+            if (
+                changed
+                or ui_report["applied"]
+                or scenedata_report["applied"]
+                or font_report["changes"]
+            )
             else None
         )
     finally:

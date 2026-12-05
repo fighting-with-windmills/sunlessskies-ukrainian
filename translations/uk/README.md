@@ -146,7 +146,11 @@ python tools/extract.py --game-dir "D:\Games\Sunless Skies"
 `translations/uk/code.jsonl` — рядки, які гра збирає в коді
 (`Assembly-CSharp.dll`): головне меню, пауза, налаштування, діалоги.
 `translations/uk/scenes.jsonl` — текст сцен `level*`: описи уламків,
-підписи портів, назви локацій і `InteractVerb` у `DiscoveryBehaviour`.
+підписи портів, назви локацій і `InteractVerb` у `DiscoveryBehaviour`, а
+також повідомлення прибуття (`NodeZone.MessageReplacement`).
+`translations/uk/scenedata.jsonl` — дані мапи з `SceneData` у
+`resources.assets`: підписи лендмарків, їхні описи та вступні повідомлення,
+які гра малює на карті.
 Поле `ctx` (у `work/source/code.jsonl`) показує клас і метод, де рядок
 використовується, — за ним видно, чи це підпис, чи технічний ідентифікатор.
 
