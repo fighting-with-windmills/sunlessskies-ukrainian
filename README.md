@@ -7,7 +7,6 @@
 
 ![Status](https://img.shields.io/badge/status-100%25%20translated-brightgreen)
 ![Language](https://img.shields.io/badge/language-Ukrainian-blue)
-![Game](https://img.shields.io/badge/game-Sorry%20We%27re%20Closed-purple)
 
 Інсталятор і конвеєр перекладу для **Sunless Skies: Sovereign Edition**
 (Unity 2019.4.2f1). Патчер змінює файли вашої власної копії гри, зберігає
