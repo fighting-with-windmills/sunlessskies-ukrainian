@@ -1140,7 +1140,7 @@
 {"key":"code:a5ca802c0dc6615f","hash":"a5ca802c0dc6615ff8a18c7815218e8be7b0fe00c4feef3090a6cac578b8115a","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зберегти й вийти"}
 {"key":"code:124e0dc46124b60b","hash":"124e0dc46124b60b2dd790ec30eff9e0d9a4babaca3b400a9d97d8a3f856cee3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ви впевнені, що хочете зберегти гру й\nповернутися до головного меню?"}
 {"key":"code:e08eaabcd33ba9c5","hash":"e08eaabcd33ba9c5d0547e4ef41e9b283eb8d5e165289ad11d8a5fa32907ae90","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"вийти без збереження"}
-{"key":"code:39dff4f0b0d7809f","hash":"39dff4f0b0d7809f7cb97bac14f9adbc9d5f6ce43ec93f91e07af3c22a6e7594","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Зараз зберегти неможливо: ви або не пришвартовані в порту, або саме робите сюжетний вибір. Повернутися до головного меню без збереження?"}
+{"key":"code:39dff4f0b0d7809f","hash":"39dff4f0b0d7809f7cb97bac14f9adbc9d5f6ce43ec93f91e07af3c22a6e7594","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Зараз зберегти неможливо: ви або не пришвартовані в порту, або саме робите сюжетний вибір.\nПовернутися до головного меню без збереження?"}
 {"key":"code:a2eee16bcb6dd2c2","hash":"a2eee16bcb6dd2c2f9492e812cec1fd8bc1e6df958b6a6e936ca34b9236585cc","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"академічне товариство"}
 {"key":"code:39dcbc2818d34b09","hash":"39dcbc2818d34b098c31b68620be54331487aadc1d0c3217ff2ac772a474ad31","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"богема"}
 {"key":"code:d456583904a7dd39","hash":"d456583904a7dd394696064df1106bc90fc44eefc1e884d5420a4b0ebf7794db","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"істеблішмент"}
