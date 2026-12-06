@@ -81,6 +81,25 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```
 
+### Харнес для агентів і перевірок
+
+У репозиторії є харнес: пакети задач, гейти, політики й контекст, який
+відтворюється з файлів, а не з чату.
+
+```bash
+python -m tools.harness doctor
+python -m tools.harness check --profile fast
+python -m tools.harness task new "installer: warn on unsupported build" --kind fix
+```
+
+* `docs/harness/README.md` — як користуватись;
+* `docs/harness/policy.json` — хто що може (коміт, тег, push) і яка версія;
+* `AGENTS.md` — інваріанти для агентів;
+* `harness.cmd` — та сама команда для Windows.
+
+`check --profile fast` не звертається до моделей і не потребує гри; `full`
+додає `verify`/`qa`, `release` — `apply --dry-run` і перевірки тега.
+
 ### 1. Витягнути тексти з гри
 
 ```bash

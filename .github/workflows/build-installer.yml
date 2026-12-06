@@ -43,7 +43,10 @@ jobs:
       - name: Compile the Python tools
         shell: pwsh
         run: |
-          $files = @(Get-ChildItem tools\*.py, installer\*.py | ForEach-Object { $_.FullName })
+          $files = @(
+            Get-ChildItem tools, installer, tests -Recurse -Filter *.py -ErrorAction SilentlyContinue |
+              ForEach-Object { $_.FullName }
+          )
           python -m py_compile @files
           if ($LASTEXITCODE -ne 0) { throw "py_compile failed" }
 
@@ -61,6 +64,15 @@ jobs:
           }
           python tools/validate_jsonl.py translations/uk
           if ($LASTEXITCODE -ne 0) { throw "Translation validation failed" }
+
+      - name: Harness self-check
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m tools.harness policy check
+          if ($LASTEXITCODE -ne 0) { throw "Harness policy check failed" }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw "Harness tests failed" }
 
       - name: Build the installer archive
         shell: pwsh

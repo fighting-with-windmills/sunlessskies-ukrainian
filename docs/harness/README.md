@@ -1,0 +1,148 @@
+# Харнес репозиторію
+
+Харнес — це не окремий сервіс і не демон. Це набір команд і файлів, які
+роблять роботу агентів відтворюваною:
+
+- збирають **контекст із репозиторію**, а не з чату;
+- створюють **пакети задач** (`work/tasks/<id>/`);
+- женуть **уже наявні інструменти** як гейти;
+- тримають **політики** (коміт, тег, push) в одному редагованому файлі.
+
+Харнес не переписує `tools/core.py`, `extract.py`, `apply.py`, `verify.py` чи
+`qa.py`. Він викликає їх у правильному порядку.
+
+## Швидкий старт
+
+```powershell
+# з кореня репозиторію
+.\.venv\Scripts\python.exe -m tools.harness doctor
+.\.venv\Scripts\python.exe -m tools.harness context
+.\.venv\Scripts\python.exe -m tools.harness check --profile fast
+```
+
+На Windows є обгортка:
+
+```powershell
+.\harness.cmd doctor
+.\harness.cmd check --profile fast
+```
+
+## Команди
+
+| Команда | Що робить |
+| --- | --- |
+| `doctor` | Перевіряє Python, git, policy, залежності, warming, тег, дерево |
+| `status` | Пауза, версія, кількість перекладів, runtime-знахідки |
+| `pause` / `resume` | Стоп/старт нових задач харнесу |
+| `policy show` / `policy check` | Показати / провалідувати `policy.json` |
+| `context` | Компактний дайджест репозиторію для агента |
+| `task new/list/show/close` | Пакети задач |
+| `check --profile fast/full/release` | Гейти |
+| `release --version X` | Release-гейт і створення тега |
+| `ledger tail` | Останні події |
+
+## Життєвий цикл задачі
+
+1. Людина або агент створює пакет:
+
+   ```powershell
+   python -m tools.harness task new "coverage ingest" `
+     --kind feature `
+     --scope tools/coverage.py `
+     --acceptance "python -m tools.harness check --profile fast"
+   ```
+
+2. У `work/tasks/<id>/` з'являються:
+   - `task.json` — машинний пакет (мета, межі, приймальні команди);
+   - `context.md` — згенерований бриф: політика, межі запису, стан репо;
+   - `report.md` — шаблон звіту.
+
+3. Агент працює в окремому git worktree, читає `context.md`, робить зміни.
+
+4. Перед звітом: `python -m tools.harness check --profile fast`.
+
+5. Агент заповнює `report.md` і повертає ID, список файлів, результат гейту.
+
+6. Людина рев'ює diff, за потреби жене `--profile full`, комітить.
+
+Пакети лежать у `work/` і **не комітяться** — там можуть бути шматки
+англійського тексту.
+
+## Гейти
+
+| Профіль | Що запускає | Коли |
+| --- | --- | --- |
+| `fast` | `compileall`, `validate_jsonl`, unit-тести | після кожної зміни |
+| `full` | `fast` + `verify` + `qa` (якщо є `work/source/`) | перед комітом перекладу |
+| `release` | `full` + `apply --dry-run` + `runtime-open` + `version-tag` + `clean-tree` | перед тегом |
+
+`fast` не звертається до моделей і не потребує гри. `full` потребує
+`work/source/`; якщо його немає, крок позначається `SKIP`, а не падає.
+`release` ніколи не пише в гру: патчер запускається лише з `--dry-run`.
+
+## Пауза й витрати
+
+```powershell
+python -m tools.harness pause --reason "місячний ліміт"
+python -m tools.harness resume
+```
+
+`pause` створює `work/harness/PAUSED`; `check --profile full/release` і
+майбутні runner'и відмовляються стартувати. `check --profile fast` лишається
+доступним — він не витрачає токени.
+
+Пауза харнесу **не зупиняє поточний хід** OpenCode. Щоб зупинити модель:
+
+- `Esc` — перервати поточну сесію;
+- `Ctrl+D` у composer — перервати субагента;
+- перевірити, що `warming` вимкнений у `opencode.json`;
+- не створювати automations, які викликають модель.
+
+Детерміновані automations (`type: "shell"` або `"code"`) токенів не витрачають.
+
+## Контекст без переказу чату
+
+Агент не отримує всю історію. Він отримує:
+
+- `AGENTS.md` — інваріанти;
+- `docs/harness/policies.md` — політика;
+- `context.md` задачі — згенерований бриф;
+- `docs/names.tsv` / `docs/glossary.tsv` — канон.
+
+Будь-який новий агент може відтворити стан командою `harness context`. Якщо
+факт потрібен для роботи — він має бути у файлі, а не в промпті.
+
+## Runtime-сенсори (наступний етап)
+
+`release`-гейт уже читає `work/runtime/open.tsv`. Поки що файлу немає — це
+нормально. Коли з'явиться probe/OCR:
+
+- `found.jsonl` — сирі спостереження, append-only;
+- `open.tsv` — згенерована черга `found − whitelist − fixed`;
+- `release` падає, якщо `open.tsv` не порожній.
+
+Деталі: `docs/harness/policies.md`.
+
+## CI
+
+`.github/workflows/build-installer.yml` додатково запускає:
+
+```powershell
+python -m tools.harness policy check
+python -m unittest discover -s tests -v
+```
+
+Реліз створюється тегом `v*`, як і раніше.
+
+## Troubleshooting
+
+- **`UnityPy is not importable`** — активуйте `.venv` і виконайте
+  `pip install -r requirements.txt`.
+- **`SKIP: work/source is absent`** — це нормально для свіжого клону; `full`
+  перевіряє лише те, що є.
+- **`clean-tree` падає** — закомітьте або застосуйте зміни; реліз не робиться з
+  брудного дерева.
+- **`version-tag` падає** — тег уже вказує на інший коміт; підніміть версію в
+  `docs/harness/policy.json`, а не пересувайте опублікований тег.
+- **`policy check` падає** — перевірте `schema`, `version`, `autonomy` і
+  `gates` у `docs/harness/policy.json`.

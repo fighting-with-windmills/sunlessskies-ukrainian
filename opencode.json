@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git tag*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "translations/uk/**",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "docs/names.tsv",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "docs/glossary.tsv",
+      "effect": "ask"
+    }
+  ]
+}

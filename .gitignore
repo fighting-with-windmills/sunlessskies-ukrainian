@@ -21,6 +21,11 @@
 !/docs/
 !/.github/
 !/screenshots/
+!/AGENTS.md
+!/CHANGELOG.md
+!/harness.cmd
+!/opencode.json
+!/.opencode/
 
 # Local game data / extracted content (copyrighted; never publish)
 /content/
