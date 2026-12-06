@@ -4,7 +4,7 @@
     {
       "action": "shell",
       "resource": "git push*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "shell",

@@ -11,7 +11,7 @@
   "autonomy": {
     "commit": "allow",
     "tag": "allow",
-    "push": "ask",
+    "push": "allow",
     "merge_to_main": "ask",
     "force_push": "deny",
     "edit_translations": "ask",

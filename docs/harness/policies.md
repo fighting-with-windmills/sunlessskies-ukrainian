@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `commit` | `allow` | Агент може комітити у свою гілку після зеленого `fast` |
 | `tag` | `allow` | Можна створити локальний тег через `harness release` |
-| `push` | `ask` | Без явного дозволу людини не пушити |
+| `push` | `allow` | Можна пушити після зеленого гейту; force-push заборонено |
 | `merge_to_main` | `ask` | Злиття в `main` — людське рішення |
 | `force_push` | `deny` | Ніколи |
 | `edit_translations` | `ask` | Масовий переклад — не робота агента |
@@ -103,7 +103,7 @@
 
 ## Рекомендовані значення
 
-- Для звичайної роботи: `commit=allow`, `tag=ask`, `push=ask`.
+- Для звичайної роботи: `commit=allow`, `tag=allow`, `push=allow`.
 - Для повністю ручного релізу: `tag=deny`, `push=deny`.
 - Для експериментального агента: `edit_translations=deny`,
   `merge_to_main=deny`, `force_push=deny`.

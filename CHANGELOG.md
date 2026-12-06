@@ -17,7 +17,7 @@
 ### Release policy
 
 - Version lives in `docs/harness/policy.json` (`0.4.0`).
-- Commit and local tag are allowed for agents; push asks for approval.
+- Commit, local tag and push are allowed; force-push is denied.
 - Release gate runs `compile`, `validate_jsonl`, tests, `verify`, `qa`,
   `apply --dry-run`, runtime findings and a clean-tree check.
 

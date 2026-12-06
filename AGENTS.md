@@ -32,7 +32,7 @@
 
 - `commit`: **allow** — можна комітити після зеленого `check --profile fast`;
 - `tag`: **allow** — локальний тег можна створити через `harness release`;
-- `push`: **ask** — без явного дозволу людини не пушити;
+- `push`: **allow** — можна пушити після зеленого гейту; force-push заборонено;
 - `merge_to_main`: **ask**;
 - `force_push`: **deny**;
 - `edit_translations`: **ask** — масовий переклад не входить у роботу агента;
