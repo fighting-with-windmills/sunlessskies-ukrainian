@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5.4 — 2026-12-06
+
+### Changed
+
+- Canonicalized the old-friend archetypes as female characters:
+  `Earnest Counterfeiter`, `Staunch Veteran`, `Earnest Rival`,
+  `Staunch Practitioner`, `Staunch Verger`, `Earnest Mariner`,
+  `Staunch Intelligencer`, `Earnest Agitator`, `Staunch Sergeant`.
+- Capitalized their labels in `Event#308938` and in the `ID`/`ID2` maps of
+  `Quality#139308`; fixed the masculine `практик`, `моряк`, `розвідник`,
+  `агітатор`, `сержант`, `церковний служитель` forms.
+- `Quality#139308.Name` is now `подруга`.
+
 ## v0.5.3 — 2026-12-06
 
 ### Fixed
