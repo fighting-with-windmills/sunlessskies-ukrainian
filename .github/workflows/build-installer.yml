@@ -156,14 +156,27 @@ jobs:
             "$env:ZIP.sha256"
           )
 
+          # Release notes = static text + the matching CHANGELOG.md section.
+          $version = $tag -replace '^v', ''
+          $changelog = Get-Content "CHANGELOG.md" -Raw
+          $pattern = "(?ms)^##\s+v?$([regex]::Escape($version))\b.*?(?=^##\s+v|\z)"
+          $section = [regex]::Match($changelog, $pattern).Value.Trim()
+          $notes = (Get-Content ".github\release-notes.md" -Raw).TrimEnd()
+          if ($section) {
+            $notes = $notes + "`n`n" + $section
+          }
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes-$tag.md"
+          Set-Content -Path $notesFile -Value ($notes + "`n") -Encoding UTF8
+
           gh release view $tag 2>$null | Out-Null
           $exists = ($LASTEXITCODE -eq 0)
           if ($exists) {
             Write-Host "Release $tag exists, replacing the assets"
             gh release upload $tag @files --clobber
+            gh release edit $tag --notes-file $notesFile
           } else {
             gh release create $tag @files `
               --title "Українська локалізація $tag" `
-              --notes-file ".github\release-notes.md"
+              --notes-file $notesFile
           }
           if ($LASTEXITCODE -ne 0) { throw "gh release failed" }

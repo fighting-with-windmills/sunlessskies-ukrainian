@@ -1692,6 +1692,11 @@ def patch_assets(
         scenedata_report = scenedata.apply_to_env(env, translations, force=force)
         seen_keys.update(scenedata_report.pop("seen"))
         reports["scenedata"] = scenedata_report
+        from tools import asset_messages
+
+        asset_report = asset_messages.apply_to_env(env, translations, force=force)
+        seen_keys.update(asset_report.pop("seen"))
+        reports["assets"] = asset_report
         reports["_unused_translation_keys"] = sorted(set(translations) - seen_keys)
         font_report = (
             patch_font_fallbacks(env, resfile)
@@ -1704,6 +1709,7 @@ def patch_assets(
                 changed
                 or ui_report["applied"]
                 or scenedata_report["applied"]
+                or asset_report["applied"]
                 or font_report["changes"]
             )
             else None
@@ -1833,7 +1839,108 @@ def patch_game(
         set(reports.get("_unused_translation_keys", [])) - scene_seen
     )
     result["scene_patches"] = scene_patches
+    extra_asset_patches = patch_extra_assets(assets.parent, translations, force=force)
+    extra_seen: set[str] = set()
+    for patch in extra_asset_patches:
+        extra_seen.update(patch["report"].pop("seen", set()))
+    reports["_unused_translation_keys"] = sorted(
+        set(reports.get("_unused_translation_keys", [])) - extra_seen
+    )
+    result["extra_asset_patches"] = extra_asset_patches
     return result
+
+
+EXTRA_ASSET_GLOB = "sharedassets*.assets"
+EXTRA_ASSET_SUBDIR = "assets"
+
+
+def extra_asset_backup_path(backup_dir: Path | str, name: str) -> Path:
+    return Path(backup_dir) / EXTRA_ASSET_SUBDIR / name
+
+
+def extra_asset_status(backup_dir: Path | str, name: str, current: bytes) -> str:
+    backup = extra_asset_backup_path(backup_dir, name)
+    if not backup.is_file():
+        return "none"
+    manifest = read_manifest(backup_dir)
+    entry = (manifest.get("extra_assets") or {}).get(name) or {}
+    expected = entry.get("sha256")
+    if expected and sha256_file(backup) != expected:
+        return "mismatch"
+    if current == backup.read_bytes():
+        return "clean"
+    if entry.get("patched_sha256") == sha256_bytes(current):
+        return "patched"
+    return "mismatch"
+
+
+def prepare_extra_asset_backup(
+    backup_dir: Path | str, name: str, current: bytes
+) -> tuple[Path, str]:
+    backup = extra_asset_backup_path(backup_dir, name)
+    manifest = read_manifest(backup_dir)
+    extra = manifest.setdefault("extra_assets", {})
+    entry = extra.setdefault(name, {})
+    if backup.is_file():
+        if current == backup.read_bytes():
+            return backup, "clean"
+        if entry.get("patched_sha256") == sha256_bytes(current):
+            return backup, "patched"
+        raise RuntimeError(
+            f"{name} does not match the saved backup or the last patched file."
+        )
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    backup.write_bytes(current)
+    entry["sha256"] = sha256_bytes(current)
+    _write_manifest(backup_dir, manifest)
+    return backup, "clean"
+
+
+def mark_extra_asset_patched(
+    backup_dir: Path | str, name: str, patched: bytes
+) -> None:
+    manifest = read_manifest(backup_dir)
+    extra = manifest.setdefault("extra_assets", {})
+    entry = extra.setdefault(name, {})
+    entry["patched_sha256"] = sha256_bytes(patched)
+    _write_manifest(backup_dir, manifest)
+
+
+def patch_extra_assets(
+    data_dir: Path | str,
+    translations: Mapping[str, Mapping[str, Any]],
+    *,
+    force: bool = False,
+) -> list[dict[str, Any]]:
+    """Patch message strings in ``sharedassets*.assets`` without writing."""
+    from tools import asset_messages
+
+    data_dir = Path(data_dir)
+    patches: list[dict[str, Any]] = []
+    for path in sorted(data_dir.glob(EXTRA_ASSET_GLOB)):
+        current = path.read_bytes()
+        status = extra_asset_status(path.parent.parent / BACKUP_DIR_NAME, path.name, current)
+        if status == "mismatch" and not force:
+            raise RuntimeError(
+                f"{path.name} does not match the saved backup or the last patched "
+                "file. Restore the backup first, or use --force."
+            )
+        backup = extra_asset_backup_path(path.parent.parent / BACKUP_DIR_NAME, path.name)
+        source = backup if status == "patched" else path
+        patched, report = asset_messages.patch_file(source, translations, force=force)
+        if patched is not None and patched == current:
+            patched = None
+        patches.append(
+            {
+                "path": path,
+                "name": path.name,
+                "current": current,
+                "status": status,
+                "patched": patched,
+                "report": report,
+            }
+        )
+    return patches
 
 
 # ---------------------------------------------------------------------------

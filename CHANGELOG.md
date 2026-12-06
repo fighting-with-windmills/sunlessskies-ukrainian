@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.6 — 2026-12-06
+
+### Added
+
+- `assets` corpus for MonoBehaviours that store text directly:
+  `NodeZone` prefabs, `Scout` and `AmbientMessageSObj`.
+- `tools/asset_messages.py`: typetree extraction/patching with
+  `obj.set_raw_data`, so the serialized object length is updated safely.
+- `sharedassets*.assets` patching with backup/restore support.
+
+### Fixed
+
+- Translated five missing ambient/scout lines, including the bat scout
+  reports, “A new port, Captain!” and the Incautious Driver's crashed-engine
+  remark.
+- Release notes now include the matching `CHANGELOG.md` section.
+
 ## v0.5.5 — 2026-12-06
 
 ### Changed

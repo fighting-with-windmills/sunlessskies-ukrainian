@@ -291,12 +291,21 @@ def main(argv: list[str] | None = None) -> int:
     scene_patches = result.get("scene_patches", [])
     scene_changed_count = sum(1 for patch in scene_patches if patch["patched"] is not None)
     scene_changed = scene_changed_count > 0
+    extra_asset_patches = result.get("extra_asset_patches", [])
+    extra_changed_count = sum(1 for patch in extra_asset_patches if patch["patched"] is not None)
+    extra_changed = extra_changed_count > 0
     scene_applied, scene_invalid, scene_stale = 0, 0, 0
     for patch in scene_patches:
         report = patch.get("report") or {}
         scene_applied += report.get("applied", 0)
         scene_invalid += len(report.get("invalid", []))
         scene_stale += len(report.get("stale", []))
+    extra_applied, extra_invalid, extra_stale = 0, 0, 0
+    for patch in extra_asset_patches:
+        report = patch.get("report") or {}
+        extra_applied += report.get("applied", 0)
+        extra_invalid += len(report.get("invalid", []))
+        extra_stale += len(report.get("stale", []))
 
     status = result["assets_status"]
     dll_status = result.get("dll_status", "none")
@@ -326,9 +335,14 @@ def main(argv: list[str] | None = None) -> int:
     applied += scene_applied
     invalid += scene_invalid
     stale += scene_stale
+    applied += extra_applied
+    invalid += extra_invalid
+    stale += extra_stale
     say(f"Буде застосовано рядків: {applied}")
     if scene_changed:
         say(f"Сцен із текстом: {scene_changed_count} файлів ({scene_applied} рядків)")
+    if extra_changed:
+        say(f"Додаткових асетів: {extra_changed_count} файлів ({extra_applied} рядків)")
     if invalid:
         say(f"Відхилено (не збережено теги/плейсхолдери): {invalid}")
         for db, report in reports.items():
@@ -344,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     if font_report.get("changes"):
         say(f"Шрифтових виправлень: {len(font_report['changes'])}")
 
-    if patched_bytes is None and not dll_changed and not scene_changed and video_path is None:
+    if patched_bytes is None and not dll_changed and not scene_changed and not extra_changed and video_path is None:
         say()
         if status == "patched":
             say("Локалізація вже встановлена — змін немає.")
@@ -386,6 +400,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     if scene_changed:
         say(f"  {backup_dir / core.SCENE_BACKUP_SUBDIR} ({scene_changed_count} файлів)")
+    for patch in extra_asset_patches:
+        if patch["patched"] is None:
+            continue
+        core.prepare_extra_asset_backup(
+            backup_dir, patch["name"], patch["current"]
+        )
+    if extra_changed:
+        say(f"  {backup_dir / core.EXTRA_ASSET_SUBDIR} ({extra_changed_count} файлів)")
 
     say("Записую оновлені файли...")
     try:
@@ -400,6 +422,11 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             core.write_bytes_atomic(patch["path"], patch["patched"])
             core.mark_scene_patched(backup_dir, patch["name"], patch["patched"])
+        for patch in extra_asset_patches:
+            if patch["patched"] is None:
+                continue
+            core.write_bytes_atomic(patch["path"], patch["patched"])
+            core.mark_extra_asset_patched(backup_dir, patch["name"], patch["patched"])
     except OSError as exc:
         say(f"! Не вдалося записати файл: {exc}")
         say("  Резервна копія залишилася на місці; запустіть restore.cmd.")
@@ -420,6 +447,13 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             env, _ = core.load_scene_env(patch["path"], patch["path"].parent)
             core.close_unity_env(env)
+    if extra_changed:
+        from tools import asset_messages
+
+        for patch in extra_asset_patches:
+            if patch["patched"] is None:
+                continue
+            asset_messages.verify_file(patch["path"])
 
     if video_path is not None:
         say("Замінюю вступне відео...")

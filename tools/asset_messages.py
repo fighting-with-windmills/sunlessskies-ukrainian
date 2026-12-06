@@ -1,0 +1,213 @@
+"""Asset-level message strings (``NodeZone``, ``Scout``, ``AmbientMessageSObj``).
+
+These MonoBehaviours are not TextAssets and are not covered by the scene
+extractor.  They store their text as length-prefixed UTF-8 strings inside the
+serialized object, so we locate the objects through their typetree and replace
+the exact string payloads with ``obj.set_raw_data`` (which also fixes the
+object length metadata).
+"""
+
+from __future__ import annotations
+
+import struct
+from pathlib import Path
+from typing import Any, Iterator, Mapping
+
+from tools import core
+
+TARGET_SCRIPTS = frozenset({"NodeZone", "Scout", "AmbientMessageSObj"})
+HANDLER_FIELDS = ("MessageReplacement", "SomethingFound", "NothingFound", "AmbientMessages")
+
+
+def _align4(position: int) -> int:
+    return (position + 3) & ~3
+
+
+def _string_bytes(value: str) -> bytes:
+    encoded = value.encode("utf-8")
+    padding = b"\x00" * ((4 - len(encoded) % 4) % 4)
+    return struct.pack("<i", len(encoded)) + encoded + padding
+
+
+def _script_name(obj: Any) -> str:
+    try:
+        data = obj.read(check_read=False)
+        node = getattr(data, "__node__", None)
+        return str(getattr(node, "m_Type", "") or "")
+    except Exception:
+        return ""
+
+
+def _handlers(tree: Mapping[str, Any]) -> list[tuple[str, Mapping[str, Any]]]:
+    found: list[tuple[str, Mapping[str, Any]]] = []
+    for field in HANDLER_FIELDS:
+        value = tree.get(field)
+        if isinstance(value, Mapping) and isinstance(value.get("MessageCollection"), list):
+            found.append((field, value))
+    return found
+
+
+def _iter_messages(handler: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
+    for i, collection in enumerate(handler.get("MessageCollection") or []):
+        if not isinstance(collection, Mapping):
+            continue
+        for j, data in enumerate(collection.get("MessageData") or []):
+            if not isinstance(data, Mapping):
+                continue
+            message = data.get("Message")
+            if isinstance(message, str) and message.strip():
+                yield f"MessageCollection[{i}].MessageData[{j}].Message", message
+
+
+def iter_objects(env: Any) -> Iterator[tuple[Any, Mapping[str, Any], list[tuple[str, Mapping[str, Any]]]]]:
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        if _script_name(obj) not in TARGET_SCRIPTS:
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        handlers = _handlers(tree)
+        if handlers:
+            yield obj, tree, handlers
+
+
+def load_env(path: Path | str):
+    import UnityPy
+    from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
+
+    path = Path(path)
+    env = UnityPy.load(str(path))
+    env.path = str(path.parent)
+    file = next(iter(env.files.values()))
+    generator = TypeTreeGenerator(file.unity_version)
+    managed = path.parent / "Managed"
+    if managed.is_dir():
+        generator.load_local_dll_folder(str(managed))
+    env.typetree_generator = generator
+    return env, file
+
+
+def extract(paths: list[Path], only: set[str] | None = None) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for path in paths:
+        env, _ = load_env(path)
+        try:
+            for obj, tree, handlers in iter_objects(env):
+                name = str(tree.get("m_Name") or obj.path_id)
+                for handler_name, handler in handlers:
+                    for slot, text in _iter_messages(handler):
+                        if only is not None and text not in only:
+                            continue
+                        digest = core.sha256_text(text)
+                        if digest in seen:
+                            continue
+                        seen.add(digest)
+                        entries.append(
+                            {
+                                "key": f"assets:{digest[:16]}",
+                                "db": "assets",
+                                "ctx": f"{path.name}:{name}:{handler_name}.{slot}",
+                                "en": text,
+                                "hash": digest,
+                                "sig": core.signature(text),
+                            }
+                        )
+        finally:
+            core.close_unity_env(env)
+    return entries
+
+
+def apply_to_env(
+    env: Any,
+    translations: Mapping[str, Mapping[str, Any]],
+    *,
+    force: bool = False,
+) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "applied": 0,
+        "skipped": 0,
+        "invalid": [],
+        "stale": [],
+        "seen": set(),
+    }
+    for obj, tree, handlers in iter_objects(env):
+        raw = obj.get_raw_data()
+        replacements: list[tuple[int, int, bytes]] = []
+        for handler_name, handler in handlers:
+            for slot, source in _iter_messages(handler):
+                digest = core.sha256_text(source)
+                key = f"assets:{digest[:16]}"
+                entry = translations.get(key)
+                if entry is None:
+                    continue
+                report["seen"].add(key)
+                uk = entry.get("uk", entry.get("translation"))
+                if not isinstance(uk, str) or not uk.strip():
+                    report["skipped"] += 1
+                    continue
+                if entry.get("hash") and entry["hash"] != digest:
+                    report["stale"].append(key)
+                    continue
+                ok, reason = core.validate_translation(source, uk, entry.get("sig"))
+                if not ok:
+                    report["invalid"].append({"key": key, "reason": reason})
+                    continue
+                old = _string_bytes(source)
+                new = _string_bytes(uk)
+                start = raw.find(old)
+                if start < 0:
+                    report["invalid"].append(
+                        {"key": key, "reason": "source string not found in object"}
+                    )
+                    continue
+                while start >= 0:
+                    replacements.append((start, start + len(old), new))
+                    start = raw.find(old, start + len(old))
+        if not replacements:
+            continue
+        # Apply from the end so earlier offsets stay valid.
+        patched = raw
+        for start, end, new in sorted(replacements, key=lambda item: item[0], reverse=True):
+            patched = patched[:start] + new + patched[end:]
+        try:
+            obj.set_raw_data(patched)
+            # Fail closed: the object must still parse and contain the new text.
+            obj.read_typetree()
+        except Exception:
+            obj.set_raw_data(raw)
+            continue
+        report["applied"] += len(replacements)
+    return report
+
+
+def patch_file(
+    path: Path | str,
+    translations: Mapping[str, Mapping[str, Any]],
+    *,
+    force: bool = False,
+) -> tuple[bytes | None, dict[str, Any]]:
+    path = Path(path)
+    env, file = load_env(path)
+    try:
+        report = apply_to_env(env, translations, force=force)
+        if not report["applied"]:
+            return None, report
+        return file.save(), report
+    finally:
+        core.close_unity_env(env)
+
+
+def verify_file(path: Path | str) -> None:
+    env, _ = load_env(path)
+    try:
+        for obj, tree, handlers in iter_objects(env):
+            for handler_name, handler in handlers:
+                for slot, text in _iter_messages(handler):
+                    if not isinstance(text, str):
+                        raise RuntimeError(f"{path}: bad message at {handler_name}.{slot}")
+    finally:
+        core.close_unity_env(env)

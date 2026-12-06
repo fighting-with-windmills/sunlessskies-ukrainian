@@ -51,7 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     backup_assets = backup_dir / core.RESOURCES_ASSET
     backup_dll = core.managed_backup_path(backup_dir)
-    if not backup_assets.is_file() and not backup_dll.is_file():
+    backup_extra_dir = backup_dir / core.EXTRA_ASSET_SUBDIR
+    if (
+        not backup_assets.is_file()
+        and not backup_dll.is_file()
+        and not backup_extra_dir.is_dir()
+    ):
         print(f"No backup found at {backup_dir}")
         return 2
 
@@ -75,6 +80,18 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         if core.sha256_file(dll) != actual:
             todo.append((dll, backup_dll, f"Managed/{core.MANAGED_DLL}"))
+
+    if backup_extra_dir.is_dir():
+        for source_file in sorted(backup_extra_dir.glob(core.EXTRA_ASSET_GLOB)):
+            entry = (manifest.get("extra_assets") or {}).get(source_file.name) or {}
+            expected = entry.get("sha256")
+            actual = core.sha256_file(source_file)
+            if expected and expected != actual:
+                print(f"Backup checksum does not match its manifest: {source_file}")
+                return 3
+            target = data_dir / source_file.name
+            if not target.is_file() or core.sha256_file(target) != actual:
+                todo.append((target, source_file, source_file.name))
 
     if not todo:
         print("The game files already match the backup; nothing to restore.")

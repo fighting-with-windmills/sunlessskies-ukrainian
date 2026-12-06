@@ -203,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         dll_current = result.get("dll_current")
         patched_bytes = result["assets_patched"]
         scene_patches = result.get("scene_patches", [])
+        extra_asset_patches = result.get("extra_asset_patches", [])
     else:
         assets = args.assets or core.find_assets_path(args.game_dir)
         print(f"Reading {assets}")
@@ -216,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
         dll_patched = None
         dll_current = None
         scene_patches = []
+        extra_asset_patches = []
 
     print(f"Loaded {len(translations)} translation entries")
     total_applied, total_invalid, total_stale = _print_summary(
@@ -231,10 +233,26 @@ def main(argv: list[str] | None = None) -> int:
             f"Scenes: applied {scene_applied} strings in {changed_scene_files} files, "
             f"invalid {scene_invalid}, stale {scene_stale}"
         )
+    extra_applied = extra_invalid = extra_stale = 0
+    for patch in extra_asset_patches:
+        report = patch.get("report") or {}
+        extra_applied += report.get("applied", 0)
+        extra_invalid += len(report.get("invalid", []))
+        extra_stale += len(report.get("stale", []))
+    if extra_asset_patches:
+        extra_changed_count = sum(1 for patch in extra_asset_patches if patch["patched"] is not None)
+        print(
+            f"Extra assets: applied {extra_applied} strings in {extra_changed_count} files, "
+            f"invalid {extra_invalid}, stale {extra_stale}"
+        )
+    total_applied += extra_applied
+    total_invalid += extra_invalid
+    total_stale += extra_stale
 
     dll_changed = dll_patched is not None and dll_patched != dll_current
     scene_changed_count = sum(1 for patch in scene_patches if patch["patched"] is not None)
     scene_changed = scene_changed_count > 0
+    extra_changed = any(patch["patched"] is not None for patch in extra_asset_patches)
     if dll_changed:
         print(f"Assembly-CSharp.dll: {len(dll_current)} -> {len(dll_patched)} bytes")
 
@@ -242,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Invalid translations were not applied. Run tools/verify.py for details.")
     if total_stale and not args.force:
         print("Stale translations were not applied. Re-extract the source or use --force.")
-    if patched_bytes is None and not dll_changed and not scene_changed and video_path is None:
+    if patched_bytes is None and not dll_changed and not scene_changed and not extra_changed and video_path is None:
         print("Nothing to change.")
         return 1 if (total_invalid or total_stale) else 0
 
@@ -317,6 +335,13 @@ def main(argv: list[str] | None = None) -> int:
             backup_dir, patch["name"], patch["current"], force=args.force
         )
         print(f"Backup: {backup} ({status})")
+    for patch in extra_asset_patches:
+        if patch["patched"] is None:
+            continue
+        backup, status = core.prepare_extra_asset_backup(
+            backup_dir, patch["name"], patch["current"]
+        )
+        print(f"Backup: {backup} ({status})")
 
     if patched_bytes is not None:
         core.write_bytes_atomic(assets, patched_bytes)
@@ -334,6 +359,15 @@ def main(argv: list[str] | None = None) -> int:
         core.mark_scene_patched(backup_dir, patch["name"], patch["patched"])
     if scene_changed:
         print(f"Wrote {scene_changed_count} scene files")
+    extra_changed_count = 0
+    for patch in extra_asset_patches:
+        if patch["patched"] is None:
+            continue
+        core.write_bytes_atomic(patch["path"], patch["patched"])
+        core.mark_extra_asset_patched(backup_dir, patch["name"], patch["patched"])
+        extra_changed_count += 1
+    if extra_changed_count:
+        print(f"Wrote {extra_changed_count} extra asset files")
 
     # Re-read from disk and make sure both patched files still parse.
     if patched_bytes is not None:
@@ -345,6 +379,14 @@ def main(argv: list[str] | None = None) -> int:
     if scene_changed:
         _verify_scenes(scene_patches)
         print("Verified patched scenes load successfully.")
+    if extra_changed_count:
+        from tools import asset_messages
+
+        for patch in extra_asset_patches:
+            if patch["patched"] is None:
+                continue
+            asset_messages.verify_file(patch["path"])
+        print("Verified patched extra asset messages read back.")
     if video_path is not None:
         from tools import video as video_tool
 
@@ -385,6 +427,15 @@ def main(argv: list[str] | None = None) -> int:
                 "stale": patch["report"].get("stale", []),
             }
             for patch in scene_patches
+            if patch["patched"] is not None
+        },
+        "extra_assets": {
+            patch["name"]: {
+                "applied": patch["report"].get("applied", 0),
+                "invalid": patch["report"].get("invalid", []),
+                "stale": patch["report"].get("stale", []),
+            }
+            for patch in extra_asset_patches
             if patch["patched"] is not None
         },
     }
