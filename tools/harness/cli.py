@@ -88,6 +88,21 @@ def _version_tag_exists(root: Path, tag: str) -> bool:
     return result.returncode == 0
 
 
+def _latest_version_tag(root: Path, prefix: str) -> str | None:
+    result = util.run(
+        ["git", "tag", "--list", f"{prefix}*", "--sort=-v:refname"],
+        cwd=root,
+        capture=True,
+    )
+    if result.returncode:
+        return None
+    for line in result.stdout.splitlines():
+        value = line[len(prefix):] if prefix and line.startswith(prefix) else line
+        if policy.is_semver(value):
+            return value
+    return None
+
+
 def _print_state(root: Path) -> None:
     try:
         policy_data = policy.load(root)
@@ -355,6 +370,21 @@ def cmd_release(args: argparse.Namespace) -> int:
     if _version_tag_exists(root, tag):
         print(f"Tag {tag} already exists. Bump the version in policy.json.")
         return 2
+
+    if args.push:
+        prefix = str((policy_data.get("release") or {}).get("tag_prefix") or "v")
+        previous = _latest_version_tag(root, prefix)
+        required = str(
+            (policy_data.get("release") or {}).get("bump_before_push") or "none"
+        )
+        if previous and required != "none":
+            level = policy.bump_level(previous, version)
+            if policy.BUMP_ORDER[level] < policy.BUMP_ORDER[required]:
+                print(
+                    f"Policy requires at least a {required} bump before push: "
+                    f"{prefix}{previous} -> {prefix}{version} is {level}."
+                )
+                return 2
 
     checks = gates.plan("release", root, version=version)
     if gates.run_checks(checks, root=root, dry_run=args.dry_run):

@@ -33,13 +33,17 @@
 - `commit`: **allow** — можна комітити після зеленого `check --profile fast`;
 - `tag`: **allow** — локальний тег можна створити через `harness release`;
 - `push`: **allow** — можна пушити після зеленого гейту; force-push заборонено;
-- `merge_to_main`: **ask**;
+- `merge_to_main`: **allow** — можна зливати в `main` після зеленого гейту;
 - `force_push`: **deny**;
 - `edit_translations`: **ask** — масовий переклад не входить у роботу агента;
 - `edit_canon`: **ask** — канон змінює людина;
 - `run_patcher`: **dry-run-only** — лише `--dry-run`;
 - `launch_game`: **deny**;
 - `edit_saves`: **deny**.
+
+**Версії:** перед кожним пушем піднімайте **minor** версію в
+`docs/harness/policy.json` (`0.4.0` → `0.5.0`). `harness release --push`
+відмовиться, якщо це лише patch. Force-push заборонено.
 
 Політика — це не пісочниця. OpenCode-права в `opencode.json` є додатковим
 запобіжником, але справжнє обмеження — дисципліна агента і перевірки харнесу.

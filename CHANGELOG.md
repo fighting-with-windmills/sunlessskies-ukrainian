@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.0 — 2026-12-06
+
+### Changed
+
+- Finished the `Driver` → `Машиніст` rename: 177 whole-word replacements across
+  `events` (147) and `qualities` (30), including dative/instrumental forms.
+- `merge_to_main` is now **allow**; `push` still requires a **minor** version
+  bump (`release.bump_before_push`).
+- `harness release --push` refuses a patch-only bump relative to the latest tag.
+
 ## v0.4.0 — 2026-12-06
 
 ### Added

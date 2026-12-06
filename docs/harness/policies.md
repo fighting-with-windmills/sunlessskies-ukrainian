@@ -20,7 +20,7 @@
 | `commit` | `allow` | Агент може комітити у свою гілку після зеленого `fast` |
 | `tag` | `allow` | Можна створити локальний тег через `harness release` |
 | `push` | `allow` | Можна пушити після зеленого гейту; force-push заборонено |
-| `merge_to_main` | `ask` | Злиття в `main` — людське рішення |
+| `merge_to_main` | `allow` | Можна зливати в `main` після зеленого гейту |
 | `force_push` | `deny` | Ніколи |
 | `edit_translations` | `ask` | Масовий переклад — не робота агента |
 | `edit_canon` | `ask` | `names.tsv` / `glossary.tsv` змінює людина |
@@ -76,18 +76,20 @@
 
 - Схема: **semver** (`MAJOR.MINOR.PATCH`), тег з префіксом `v`.
 - Поточна версія живе в `policy.json` → `version`.
+- `release.bump_before_push` задає мінімальний крок перед пушем; зараз
+  **`minor`**. Тобто `0.4.0` → `0.5.0`, а не `0.4.1`.
 - `CHANGELOG.md` описує зміни.
 - Реліз:
 
   ```powershell
-  python -m tools.harness release --version 0.4.0
-  python -m tools.harness release --version 0.4.0 --apply
-  git push origin v0.4.0
+  python -m tools.harness release --version 0.5.0
+  python -m tools.harness release --version 0.5.0 --apply --push
   ```
 
 `release` спершу жене `check --profile release`, потім створює анотований тег.
 Якщо тег уже існує — команда відмовиться; піднімайте версію, а не пересувайте
-опублікований тег.
+опублікований тег. Якщо `--push` увімкнено, харнес перевіряє, що версія
+піднята щонайменше на `minor` відносно останнього тега.
 
 ## Межі примусу
 

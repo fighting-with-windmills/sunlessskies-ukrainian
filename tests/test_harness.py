@@ -22,6 +22,12 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(policy.is_semver("v0.4.0"))
         self.assertFalse(policy.is_semver("0.4"))
 
+    def test_bump_level(self) -> None:
+        self.assertEqual(policy.bump_level("0.4.0", "0.5.0"), "minor")
+        self.assertEqual(policy.bump_level("0.4.0", "0.4.1"), "patch")
+        self.assertEqual(policy.bump_level("0.4.0", "1.0.0"), "major")
+        self.assertEqual(policy.bump_level("0.5.0", "0.5.0"), "none")
+
     def test_autonomy_keys_have_values(self) -> None:
         data = policy.load(util.ROOT)
         for key in policy.AUTONOMY_KEYS:

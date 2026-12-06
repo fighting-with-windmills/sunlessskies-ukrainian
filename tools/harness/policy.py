@@ -31,6 +31,7 @@ AUTONOMY_ALLOWED = {
 }
 AUTONOMY_ALLOWED["run_patcher"] = frozenset({"allow", "dry-run-only", "deny"})
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+BUMP_ORDER = {"none": 0, "patch": 1, "minor": 2, "major": 3}
 
 
 def path(root: Path = util.ROOT) -> Path:
@@ -39,6 +40,21 @@ def path(root: Path = util.ROOT) -> Path:
 
 def is_semver(value: str) -> bool:
     return bool(SEMVER.fullmatch(value))
+
+
+def bump_level(previous: str, current: str) -> str:
+    """Return the semver step from ``previous`` to ``current``."""
+    if not is_semver(previous) or not is_semver(current):
+        raise ValueError(f"not semver: {previous!r} -> {current!r}")
+    before = tuple(int(part) for part in previous.split("."))
+    after = tuple(int(part) for part in current.split("."))
+    if after[0] > before[0]:
+        return "major"
+    if after[0] == before[0] and after[1] > before[1]:
+        return "minor"
+    if after[:2] == before[:2] and after[2] > before[2]:
+        return "patch"
+    return "none"
 
 
 def load(root: Path = util.ROOT) -> dict[str, Any]:
@@ -79,6 +95,12 @@ def validate(policy: dict[str, Any]) -> list[str]:
             errors.append("release.scheme must be 'semver'")
         if release.get("gate") not in {"fast", "full", "release"}:
             errors.append("release.gate must be fast, full or release")
+        bump = release.get("bump_before_push")
+        if bump not in BUMP_ORDER:
+            errors.append(
+                "release.bump_before_push must be one of "
+                f"{sorted(BUMP_ORDER)}"
+            )
 
     autonomy_data = policy.get("autonomy")
     if not isinstance(autonomy_data, dict):
