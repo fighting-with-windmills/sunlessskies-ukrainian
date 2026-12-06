@@ -1927,7 +1927,9 @@ def patch_extra_assets(
             )
         backup = extra_asset_backup_path(path.parent.parent / BACKUP_DIR_NAME, path.name)
         source = backup if status == "patched" else path
-        patched, report = asset_messages.patch_file(source, translations, force=force)
+        patched, report = asset_messages.patch_file(
+            source, translations, force=force, data_dir=data_dir
+        )
         if patched is not None and patched == current:
             patched = None
         patches.append(

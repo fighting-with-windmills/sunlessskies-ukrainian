@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.5.7 — 2026-12-06
+
+### Added
+
+- Translated the remaining **54** Scout and Ambient asset messages (59/59
+  `assets` corpus); all 94 scout/ambient message instances in the game are now
+  Ukrainian.
+- Asset patcher reuses a matching translation from any corpus by source hash,
+  not only from `assets.jsonl`.
+
+### Fixed
+
+- Patching `sharedassets*.assets` from the backup now passes the game
+  `data_dir`, so a second apply/verify can build the patched file again.
+
 ## v0.5.6 — 2026-12-06
 
 ### Added

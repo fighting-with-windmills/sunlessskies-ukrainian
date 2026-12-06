@@ -74,16 +74,17 @@ def iter_objects(env: Any) -> Iterator[tuple[Any, Mapping[str, Any], list[tuple[
             yield obj, tree, handlers
 
 
-def load_env(path: Path | str):
+def load_env(path: Path | str, data_dir: Path | str | None = None):
     import UnityPy
     from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 
     path = Path(path)
+    data_dir = Path(data_dir) if data_dir is not None else path.parent
     env = UnityPy.load(str(path))
-    env.path = str(path.parent)
+    env.path = str(data_dir)
     file = next(iter(env.files.values()))
     generator = TypeTreeGenerator(file.unity_version)
-    managed = path.parent / "Managed"
+    managed = data_dir / "Managed"
     if managed.is_dir():
         generator.load_local_dll_folder(str(managed))
     env.typetree_generator = generator
@@ -134,6 +135,12 @@ def apply_to_env(
         "stale": [],
         "seen": set(),
     }
+    by_hash: dict[str, tuple[str, Mapping[str, Any]]] = {}
+    for key, entry in translations.items():
+        digest = entry.get("hash")
+        uk = entry.get("uk", entry.get("translation"))
+        if isinstance(digest, str) and isinstance(uk, str) and uk.strip():
+            by_hash.setdefault(digest, (key, entry))
     for obj, tree, handlers in iter_objects(env):
         raw = obj.get_raw_data()
         replacements: list[tuple[int, int, bytes]] = []
@@ -142,8 +149,11 @@ def apply_to_env(
                 digest = core.sha256_text(source)
                 key = f"assets:{digest[:16]}"
                 entry = translations.get(key)
-                if entry is None:
-                    continue
+                if entry is None or not (entry.get("uk") or "").strip():
+                    matched = by_hash.get(digest)
+                    if matched is None:
+                        continue
+                    key, entry = matched
                 report["seen"].add(key)
                 uk = entry.get("uk", entry.get("translation"))
                 if not isinstance(uk, str) or not uk.strip():
@@ -189,9 +199,10 @@ def patch_file(
     translations: Mapping[str, Mapping[str, Any]],
     *,
     force: bool = False,
+    data_dir: Path | str | None = None,
 ) -> tuple[bytes | None, dict[str, Any]]:
     path = Path(path)
-    env, file = load_env(path)
+    env, file = load_env(path, data_dir)
     try:
         report = apply_to_env(env, translations, force=force)
         if not report["applied"]:
