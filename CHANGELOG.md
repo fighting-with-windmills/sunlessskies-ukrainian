@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.1 — 2026-12-06
+
+### Changed
+
+- Release policy now requires a **patch** bump before push (`0.5.0` → `0.5.1`)
+  instead of a minor bump.
+
 ## v0.5.0 — 2026-12-06
 
 ### Changed

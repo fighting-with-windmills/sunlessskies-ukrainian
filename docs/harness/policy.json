@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "release": {
     "tag_prefix": "v",
     "scheme": "semver",
     "branch": "main",
     "changelog": "CHANGELOG.md",
     "gate": "release",
-    "bump_before_push": "minor"
+    "bump_before_push": "patch"
   },
   "autonomy": {
     "commit": "allow",

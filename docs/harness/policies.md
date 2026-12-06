@@ -77,19 +77,19 @@
 - Схема: **semver** (`MAJOR.MINOR.PATCH`), тег з префіксом `v`.
 - Поточна версія живе в `policy.json` → `version`.
 - `release.bump_before_push` задає мінімальний крок перед пушем; зараз
-  **`minor`**. Тобто `0.4.0` → `0.5.0`, а не `0.4.1`.
+  **`patch`**. Тобто `0.5.0` → `0.5.1`.
 - `CHANGELOG.md` описує зміни.
 - Реліз:
 
   ```powershell
-  python -m tools.harness release --version 0.5.0
-  python -m tools.harness release --version 0.5.0 --apply --push
+  python -m tools.harness release --version 0.5.1
+  python -m tools.harness release --version 0.5.1 --apply --push
   ```
 
 `release` спершу жене `check --profile release`, потім створює анотований тег.
 Якщо тег уже існує — команда відмовиться; піднімайте версію, а не пересувайте
 опублікований тег. Якщо `--push` увімкнено, харнес перевіряє, що версія
-піднята щонайменше на `minor` відносно останнього тега.
+піднята щонайменше на `patch` відносно останнього тега.
 
 ## Межі примусу
 

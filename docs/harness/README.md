@@ -41,9 +41,9 @@
 | `release --version X` | Release-гейт і створення тега |
 | `ledger tail` | Останні події |
 
-Перед кожним `--push` підніміть **minor** версію (`0.4.0` → `0.5.0`).
-`release.bump_before_push` у `policy.json` це перевіряє: patch-only пуш
-відхиляється.
+Перед кожним `--push` підніміть **patch** версію (`0.5.0` → `0.5.1`).
+`release.bump_before_push` у `policy.json` це перевіряє: пуш без підняття
+версії відхиляється.
 
 ## Життєвий цикл задачі
 
