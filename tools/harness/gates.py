@@ -131,8 +131,12 @@ def _registry(
 def _runtime_open(root: Path) -> tuple[bool, str]:
     path = root / "work" / "runtime" / "open.tsv"
     if not path.is_file():
-        return True, "no runtime findings file yet (probe/OCR not wired)"
-    count = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+        return True, "no runtime findings yet; run the probe and `python tools/coverage.py ingest`"
+    count = sum(
+        1
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("status\t")
+    )
     if count:
         return False, f"{count} open runtime finding(s) in work/runtime/open.tsv"
     return True, "runtime findings queue is empty"

@@ -123,6 +123,22 @@ class ContextTests(unittest.TestCase):
         self.assertIn(str(data["version"]), text)
 
 
+class RuntimeGateTests(unittest.TestCase):
+    def test_header_only_open_file_is_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "work" / "runtime" / "open.tsv"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                "status\thash\tcount\tbuild\tscene\tpath\tkeys\ttext\tnote\n",
+                encoding="utf-8",
+            )
+            ok, message = gates._runtime_open(root)
+            self.assertTrue(ok)
+            self.assertIn("empty", message)
+            self.assertEqual(context.runtime_open_count(root), 0)
+
+
 class JsoncTests(unittest.TestCase):
     def test_comments_are_removed_but_urls_are_kept(self) -> None:
         data = _strip_jsonc(

@@ -63,6 +63,14 @@ python -m tools.harness task close <id>
 python -m tools.harness release --version 0.4.0
 ```
 
+Runtime-перевірка:
+
+```bash
+python tools/coverage.py ingest
+python tools/coverage.py open --check
+python tools/coverage.py report
+```
+
 На Windows те саме через `harness.cmd <command>`.
 
 ## Робочий цикл

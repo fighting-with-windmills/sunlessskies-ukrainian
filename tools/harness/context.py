@@ -73,7 +73,11 @@ def runtime_open_count(root: Path = util.ROOT) -> int | None:
     path = root / "work" / "runtime" / "open.tsv"
     if not path.is_file():
         return None
-    return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    return sum(
+        1
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("status\t")
+    )
 
 
 def _tsv_rows(path: Path) -> int:

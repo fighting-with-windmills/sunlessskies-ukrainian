@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.5.2 — 2026-12-06
+
+### Added
+
+- BepInEx 5 probe (`probe/`) for TMP and UGUI: logs English strings the game
+  asks to render, with scene, hierarchy path and build id.
+- `tools/coverage.py`: ingest probe sessions, match against the source corpus,
+  classify findings and generate `work/runtime/open.tsv`.
+- `whitelist` / `fixed` queues and a `report` command.
+- Six coverage tests (16 total with the harness tests).
+
+### Changed
+
+- The release gate's `runtime-open` check now has a real producer; an empty
+  `open.tsv` is the runtime part of the definition of done.
+
 ## v0.5.1 — 2026-12-06
 
 ### Changed

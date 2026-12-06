@@ -26,6 +26,10 @@
 !/harness.cmd
 !/opencode.json
 !/.opencode/
+!/probe/
+/probe/vendor/
+/probe/bin/
+/probe/obj/
 
 # Local game data / extracted content (copyrighted; never publish)
 /content/

@@ -116,16 +116,40 @@ python -m tools.harness resume
 Будь-який новий агент може відтворити стан командою `harness context`. Якщо
 факт потрібен для роботи — він має бути у файлі, а не в промпті.
 
-## Runtime-сенсори (наступний етап)
+## Runtime probe і coverage
 
-`release`-гейт уже читає `work/runtime/open.tsv`. Поки що файлу немає — це
-нормально. Коли з'явиться probe/OCR:
+Probe: `probe/` — BepInEx 5-плагін для TMP/UGUI. Він логує рядки, які гра
+віддає на рендер, якщо латинських літер більше, ніж кириличних.
 
-- `found.jsonl` — сирі спостереження, append-only;
-- `open.tsv` — згенерована черга `found − whitelist − fixed`;
-- `release` падає, якщо `open.tsv` не порожній.
+```powershell
+.\probe\build.ps1 -Install   # BepInEx + плагін у D:\Games\SunlessSkies_t
+```
 
-Деталі: `docs/harness/policies.md`.
+Після запуску **патченої** тестової копії логи з'являються в
+`D:\Games\SunlessSkies_t\BepInEx\probe\session-*.jsonl`.
+
+```powershell
+python tools/coverage.py ingest          # session-*.jsonl -> found.jsonl
+python tools/coverage.py open --check    # -> work/runtime/open.tsv
+python tools/coverage.py report          # що саме знайдено
+```
+
+Статуси:
+
+- `patch-miss` — ключ є, переклад є, але в грі англійською (баг патчера);
+- `keyed-empty` — ключ є, перекладу немає;
+- `unknown` — рядка немає в корпусі (новий текст);
+- `regressed` — раніше закритий, знову з'явився в новішому build.
+
+```powershell
+python tools/coverage.py whitelist --pattern "HIC SVNT DRACONES" --reason "diegetic Latin"
+python tools/coverage.py close --hash <hash> --build <build> --note "fixed"
+```
+
+`release` падає, якщо `open.tsv` не порожній. OCR — наступний backstop для
+тексту в текстурах; він писатиме в той самий `found.jsonl`.
+
+Деталі: `probe/README.md` і `docs/harness/policies.md`.
 
 ## CI
 

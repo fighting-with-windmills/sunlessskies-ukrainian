@@ -95,7 +95,9 @@ python -m tools.harness task new "installer: warn on unsupported build" --kind f
 * `docs/harness/README.md` — як користуватись;
 * `docs/harness/policy.json` — хто що може (коміт, тег, push) і яка версія;
 * `AGENTS.md` — інваріанти для агентів;
-* `harness.cmd` — та сама команда для Windows.
+* `harness.cmd` — та сама команда для Windows;
+* `probe/` — dev-only BepInEx-плагін, що ловить англійський текст у грі;
+* `tools/coverage.py` — перетворює логи probe у `work/runtime/open.tsv`.
 
 `check --profile fast` не звертається до моделей і не потребує гри; `full`
 додає `verify`/`qa`, `release` — `apply --dry-run` і перевірки тега.
