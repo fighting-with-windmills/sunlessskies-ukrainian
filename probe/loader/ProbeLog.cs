@@ -3,98 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using BepInEx;
-using HarmonyLib;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SunlessSkies.Probe
 {
-    [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    public sealed class ProbePlugin : BaseUnityPlugin
-    {
-        public const string PluginGuid = "ua.sunlessskies.probe";
-        public const string PluginName = "Sunless Skies Probe";
-        public const string PluginVersion = "0.1.0";
-
-        internal static ProbeLog Log;
-
-        private void Awake()
-        {
-            Log = new ProbeLog();
-            var harmony = new Harmony(PluginGuid);
-            Patch(harmony, typeof(TmpTextPatch), "TMP set_text");
-            Patch(harmony, typeof(TmpSetTextPatch), "TMP SetText");
-            Patch(harmony, typeof(UguiTextPatch), "UGUI set_text");
-            Logger.LogInfo("probe log: " + Log.LogPath);
-            Logger.LogInfo("probe build: " + Log.BuildId);
-        }
-
-        private void Patch(Harmony harmony, Type type, string label)
-        {
-            try
-            {
-                harmony.PatchAll(type);
-                Logger.LogInfo("patched " + label);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogWarning("could not patch " + label + ": " + ex.Message);
-            }
-        }
-
-        private void OnApplicationQuit()
-        {
-            if (Log != null)
-            {
-                Log.Dispose();
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(TMP_Text), "set_text")]
-    internal static class TmpTextPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(TMP_Text __instance, string value)
-        {
-            var log = ProbePlugin.Log;
-            if (log != null)
-            {
-                log.Record(__instance, value);
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(TMP_Text), "SetText", new[] { typeof(string) })]
-    internal static class TmpSetTextPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(TMP_Text __instance)
-        {
-            var log = ProbePlugin.Log;
-            if (log != null && __instance != null)
-            {
-                log.Record(__instance, __instance.text);
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(Text), "set_text")]
-    internal static class UguiTextPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(Text __instance, string value)
-        {
-            var log = ProbePlugin.Log;
-            if (log != null)
-            {
-                log.Record(__instance, value);
-            }
-        }
-    }
-
+    /// <summary>
+    /// Append-only JSONL log of observed English render strings.
+    /// </summary>
     internal sealed class ProbeLog : IDisposable
     {
         private readonly object _lock = new object();
@@ -110,8 +25,8 @@ namespace SunlessSkies.Probe
             BuildId = ComputeBuild();
             var root = Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                "BepInEx",
-                "probe"
+                "probe",
+                "logs"
             );
             Directory.CreateDirectory(root);
             var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
@@ -204,10 +119,10 @@ namespace SunlessSkies.Probe
                 var metaPath = Path.Combine(root, "session-" + stamp + ".meta.json");
                 var meta =
                     "{\"build\":" + Quote(BuildId) +
-                    ",\"game\":" + Quote(Application.version) +
-                    ",\"unity\":" + Quote(Application.unityVersion) +
+                    ",\"game\":" + Quote(SafeVersion()) +
+                    ",\"unity\":" + Quote(SafeUnity()) +
                     ",\"started\":" + Quote(DateTime.UtcNow.ToString("o")) +
-                    ",\"plugin\":" + Quote(ProbePlugin.PluginVersion) +
+                    ",\"plugin\":" + Quote("0.2.0") +
                     "}";
                 File.WriteAllText(metaPath, meta + "\n", new UTF8Encoding(false));
             }
@@ -268,16 +183,20 @@ namespace SunlessSkies.Probe
 
         private static string ComputeBuild()
         {
-            var game = Application.version;
-            var unity = Application.unityVersion;
+            var game = SafeVersion();
+            var unity = SafeUnity();
             var dll = "unknown";
             try
             {
-                var path = Path.Combine(
-                    Application.dataPath,
-                    "Managed",
-                    "Assembly-CSharp.dll"
-                );
+                var dataPath = Application.dataPath;
+                if (string.IsNullOrEmpty(dataPath))
+                {
+                    dataPath = Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory,
+                        "Sunless Skies_Data"
+                    );
+                }
+                var path = Path.Combine(dataPath, "Managed", "Assembly-CSharp.dll");
                 using (var sha = SHA256.Create())
                 using (var stream = File.OpenRead(path))
                 {
@@ -294,6 +213,30 @@ namespace SunlessSkies.Probe
             {
             }
             return game + "+" + unity + "+" + dll;
+        }
+
+        private static string SafeVersion()
+        {
+            try
+            {
+                return Application.version ?? "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        private static string SafeUnity()
+        {
+            try
+            {
+                return Application.unityVersion ?? "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
         }
 
         private static string Sanitize(string value)

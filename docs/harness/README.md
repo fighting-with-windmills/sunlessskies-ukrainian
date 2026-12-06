@@ -118,15 +118,18 @@ python -m tools.harness resume
 
 ## Runtime probe і coverage
 
-Probe: `probe/` — BepInEx 5-плагін для TMP/UGUI. Він логує рядки, які гра
-віддає на рендер, якщо латинських літер більше, ніж кириличних.
+Probe: `probe/` — Doorstop-завантажувач + standalone Harmony для TMP/UGUI.
+Він логує рядки, які гра віддає на рендер, якщо латинських літер більше, ніж
+кириличних. BepInEx не використовується: у цьому білді `mscorlib` обрізаний і
+його прелоадер падає на `Module.GetPEKind`.
 
 ```powershell
-.\probe\build.ps1 -Install   # BepInEx + плагін у D:\Games\SunlessSkies_t
+.\probe\build.ps1 -Install   # Doorstop + ProbeLoader у D:\Games\SunlessSkies_t
 ```
 
 Після запуску **патченої** тестової копії логи з'являються в
-`D:\Games\SunlessSkies_t\BepInEx\probe\session-*.jsonl`.
+`D:\Games\SunlessSkies_t\probe\logs\session-*.jsonl`, а діагностика — у
+`D:\Games\SunlessSkies_t\probe\loader.log`.
 
 ```powershell
 python tools/coverage.py ingest          # session-*.jsonl -> found.jsonl

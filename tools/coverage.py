@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "work" / "runtime"
 SOURCE = ROOT / "work" / "source"
 TRANSLATIONS = ROOT / "translations" / "uk"
-PROBE_DEFAULT = Path(r"D:\Games\SunlessSkies_t\BepInEx\probe")
+PROBE_DEFAULT = Path(r"D:\Games\SunlessSkies_t\probe\logs")
 
 FOUND = "found.jsonl"
 OPEN = "open.tsv"

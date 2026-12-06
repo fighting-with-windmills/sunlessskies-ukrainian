@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5.3 — 2026-12-06
+
+### Fixed
+
+- The runtime probe no longer uses BepInEx: this game ships a stripped
+  `mscorlib.dll` without `Module.GetPEKind`, so the BepInEx 5 preloader failed
+  before any plugin loaded.
+- Replaced it with a UnityDoorstop entrypoint and standalone Harmony 2.4.3;
+  TMP/UGUI patches are applied as the assemblies load.
+- Probe logs now live in `<game>\probe\logs`; diagnostics in
+  `<game>\probe\loader.log`.
+- `coverage.py` reads the new probe directory by default.
+
 ## v0.5.2 — 2026-12-06
 
 ### Added

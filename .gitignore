@@ -30,6 +30,8 @@
 /probe/vendor/
 /probe/bin/
 /probe/obj/
+/probe/loader/bin/
+/probe/loader/obj/
 
 # Local game data / extracted content (copyrighted; never publish)
 /content/
