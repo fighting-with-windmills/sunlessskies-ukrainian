@@ -257,6 +257,11 @@ def walk_translatable(
         if value is None:
             continue
         if field_type == "str" and field in st.TRANSLATABLE_FIELDS:
+            # Deck names are logic keys, not display text. EventRepository
+            # selects autofire root events with `x.Deck.Name == "Always"`;
+            # translating that name silently disables every Always-deck event.
+            if type_name == "Deck" and field == "Name":
+                continue
             if isinstance(value, str) and value.strip():
                 key = f"{db}:" + ".".join(here + [field])
                 callback(obj, field, key, value)

@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- `Deck.Name` is no longer translated. The game selects autofire root events
+  with `x.Deck.Name == "Always"`; translating the name to `Завжди` disabled
+  every Always-deck event, including the tutorial arrival at New Winchester.
+- Removed 1 193 internal `Deck.Name` rows from the corpus (51 661 / 53 568
+  translated).
 - The runtime probe no longer uses BepInEx: this game ships a stripped
   `mscorlib.dll` without `Module.GetPEKind`, so the BepInEx 5 preloader failed
   before any plugin loaded.
