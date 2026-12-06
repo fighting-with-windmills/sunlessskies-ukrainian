@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.9 — 2026-12-06
+
+### Added
+
+- Dynamic shields.io status badge backed by `docs/status.json`; it shows the
+  current translation percentage instead of a hard-coded 100%.
+- `tools/status_badge.py` regenerates the badge payload and `--check` fails
+  when it is stale.
+- The fast harness gate and CI now enforce a current badge on every commit.
+
 ## v0.5.8 — 2026-12-06
 
 ### Added

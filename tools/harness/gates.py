@@ -57,6 +57,11 @@ def _registry(
             util.python("tools/validate_jsonl.py", "translations/uk"),
             note="no English source, duplicate keys or malformed rows",
         ),
+        "status-badge": Check(
+            "status-badge",
+            util.python("tools/status_badge.py", "--check"),
+            note="docs/status.json matches the current translation counts",
+        ),
     }
 
     if (root / "tests").is_dir():

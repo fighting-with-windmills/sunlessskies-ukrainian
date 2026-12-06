@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.5.8",
+  "version": "0.5.9",
   "release": {
     "tag_prefix": "v",
     "scheme": "semver",
@@ -62,6 +62,7 @@
     "fast": [
       "compile",
       "validate-jsonl",
+      "status-badge",
       "unittest"
     ],
     "full": [

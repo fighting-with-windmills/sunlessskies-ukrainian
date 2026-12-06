@@ -5,7 +5,7 @@
   <sub>Обкладинка з вікіпедії. Використовується лише для ідентифікації гри.</sub>
 </p>
 
-![Status](https://img.shields.io/badge/status-100%25%20translated-brightgreen)
+![Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffighting-with-windmills%2Fsunlessskies-ukrainian%2Fmain%2Fdocs%2Fstatus.json)
 ![Language](https://img.shields.io/badge/language-Ukrainian-blue)
 
 Інсталятор і конвеєр перекладу для **Sunless Skies: Sovereign Edition**

@@ -106,6 +106,7 @@ class GatePlanTests(unittest.TestCase):
         names = {check.name for check in gates.plan("fast", util.ROOT)}
         self.assertIn("compile", names)
         self.assertIn("validate-jsonl", names)
+        self.assertIn("status-badge", names)
         self.assertIn("unittest", names)
 
     def test_release_plan_has_policy_checks(self) -> None:
