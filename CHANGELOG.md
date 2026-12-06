@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.8 — 2026-12-06
+
+### Added
+
+- Translated the remaining **144 NodeZone** asset messages. The `assets`
+  corpus is now **203/203**; all 217 unique asset messages (676 in-game
+  instances) are Ukrainian except the intentionally Latin
+  `Ad mortem festinamus…`.
+
 ## v0.5.7 — 2026-12-06
 
 ### Added
