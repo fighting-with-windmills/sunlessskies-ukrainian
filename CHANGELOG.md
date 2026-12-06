@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.5.5 — 2026-12-06
+
+### Changed
+
+- Capitalized the second word of every old-friend archetype:
+  `Щира Фальшивомонетниця`, `Щира Суперниця`, `Щира Морячка`,
+  `Щира Агітаторка`, `Непохитна Сержантка`, `Непохитна Ветеранка`,
+  `Непохитна Лікарка`, `Непохитна Паламарка`, `Непохитна Розвідниця`.
+- Applied the same capitalization in `Event#308938` branch labels and in the
+  `ID`/`ID2` maps of `Quality#139308`.
+- `Quality#139308.Name` is now `Подруга`.
+
 ## v0.5.4 — 2026-12-06
 
 ### Changed
