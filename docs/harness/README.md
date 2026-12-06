@@ -152,6 +152,17 @@ python tools/coverage.py close --hash <hash> --build <build> --note "fixed"
 `release` падає, якщо `open.tsv` не порожній. OCR — наступний backstop для
 тексту в текстурах; він писатиме в той самий `found.jsonl`.
 
+## Захищені поля даних
+
+`tools/core.py` має `DATA_LOGIC_PATHS` — поля, які гра використовує як
+ідентифікатори, а не як текст. Їх **не можна** перекладати:
+
+- `("Deck", "Name")` — `EventRepository` порівнює `Deck.Name == "Always"`,
+  тому переклад ламає всі autofire-події цієї колоди.
+
+Нові винятки додавайте тільки туди й супроводжуйте тестом у
+`tests/test_core_logic.py`.
+
 Деталі: `probe/README.md` і `docs/harness/policies.md`.
 
 ## CI

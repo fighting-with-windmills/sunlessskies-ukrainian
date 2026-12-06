@@ -23,6 +23,7 @@ class DeckNameTests(unittest.TestCase):
         core.walk_translatable(deck, "events", [], callback)
         self.assertNotIn("Name", seen)
         self.assertIn("Description", seen)
+        self.assertIn(("Deck", "Name"), core.DATA_LOGIC_PATHS)
 
 
 if __name__ == "__main__":

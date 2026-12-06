@@ -260,7 +260,7 @@ def walk_translatable(
             # Deck names are logic keys, not display text. EventRepository
             # selects autofire root events with `x.Deck.Name == "Always"`;
             # translating that name silently disables every Always-deck event.
-            if type_name == "Deck" and field == "Name":
+            if (type_name, field) in DATA_LOGIC_PATHS:
                 continue
             if isinstance(value, str) and value.strip():
                 key = f"{db}:" + ".".join(here + [field])
@@ -1370,6 +1370,13 @@ CODE_LOGIC_STRINGS = frozenset({
     "Medium Surface", "Platform", "Prospect Opportunities", "Quartermaster",
     "Reuse", "Signaller", "Smuggling", "Soft Surface", "The Blue Kingdom",
     "The Martyr-King's Cup", "The Truth", "UI", "Version", "clay",
+})
+
+# Game-data fields that are identifiers, not display text. The walker must
+# never translate them. EventRepository compares Deck.Name == "Always" to
+# select autofire root events; translating it disables every Always-deck event.
+DATA_LOGIC_PATHS = frozenset({
+    ("Deck", "Name"),
 })
 
 # Unity animator parameter names. They are hashed by name at runtime, so
