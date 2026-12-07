@@ -81,26 +81,22 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```
 
-### Харнес для агентів і перевірок
-
-У репозиторії є харнес: пакети задач, гейти, політики й контекст, який
-відтворюється з файлів, а не з чату.
+### Перевірки
 
 ```bash
-python -m tools.harness doctor
-python -m tools.harness check --profile fast
-python -m tools.harness task new "installer: warn on unsupported build" --kind fix
+python tools/validate_jsonl.py translations/uk
+python tools/status_badge.py --check
+python -m unittest discover -s tests -v
+python tools/verify.py      # потрібен work/source/
+python tools/qa.py          # потрібен work/source/
+python tools/apply.py --game-dir "D:\Games\SunlessSkies_t" --dry-run
 ```
 
-* `docs/harness/README.md` — як користуватись;
-* `docs/harness/policy.json` — хто що може (коміт, тег, push) і яка версія;
-* `AGENTS.md` — інваріанти для агентів;
-* `harness.cmd` — та сама команда для Windows;
+`verify`/`qa` не звертаються до гри, лише до `work/source/`. `apply --dry-run`
+перевіряє патч у пам’яті й нічого не записує. Решта інструментів:
+
 * `probe/` — dev-only BepInEx-плагін, що ловить англійський текст у грі;
 * `tools/coverage.py` — перетворює логи probe у `work/runtime/open.tsv`.
-
-`check --profile fast` не звертається до моделей і не потребує гри; `full`
-додає `verify`/`qa`, `release` — `apply --dry-run` і перевірки тега.
 
 ### 1. Витягнути тексти з гри
 

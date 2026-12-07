@@ -65,16 +65,14 @@ jobs:
           python tools/validate_jsonl.py translations/uk
           if ($LASTEXITCODE -ne 0) { throw "Translation validation failed" }
 
-      - name: Harness self-check
+      - name: Check the status badge and unit tests
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          python -m tools.harness policy check
-          if ($LASTEXITCODE -ne 0) { throw "Harness policy check failed" }
           python tools/status_badge.py --check
           if ($LASTEXITCODE -ne 0) { throw "Status badge is stale" }
           python -m unittest discover -s tests -v
-          if ($LASTEXITCODE -ne 0) { throw "Harness tests failed" }
+          if ($LASTEXITCODE -ne 0) { throw "Unit tests failed" }
 
       - name: Build the installer archive
         shell: pwsh

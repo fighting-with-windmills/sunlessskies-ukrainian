@@ -2,8 +2,8 @@
 """Generate the shields.io endpoint payload for the README status badge.
 
 The payload contains only counts, never game text.  ``--check`` exits non-zero
-when ``docs/status.json`` is stale, so the harness and CI can enforce that the
-badge is updated in the same commit as the translations.
+when ``docs/status.json`` is stale, so CI can enforce that the badge is updated
+in the same commit as the translations.
 """
 
 from __future__ import annotations

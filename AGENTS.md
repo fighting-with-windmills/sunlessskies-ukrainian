@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Цей файл читають усі агенти, які працюють у репозиторії. Він коротший за
-`docs/harness/README.md`, але його правила обов'язкові.
+Цей файл читають усі агенти, які працюють у репозиторії. Його правила
+обов'язкові.
 
 ## Що це за проєкт
 
@@ -31,41 +31,28 @@
    Нові винятки додаються лише в `core.DATA_LOGIC_PATHS` і покриваються
    тестом.
 
-## Політика автономії
+## Обмеження
 
-Джерело істини: `docs/harness/policy.json`. Поточні значення:
+- **commit / push**: можна після зелених перевірок; force-push заборонено.
+- **теги/релізи**: створюйте лише на явний запит людини.
+- **переклад і канон**: масові зміни `translations/uk` та `docs/names.tsv`
+  робіть лише з явним дозволом людини.
+- **патчер**: запускайте лише з `--dry-run`, якщо людина не попросила
+  застосувати патч до тестової копії.
+- **гра**: не запускати; сейви не чіпати; живу гру не патчити.
 
-- `commit`: **allow** — можна комітити після зеленого `check --profile fast`;
-- `tag`: **allow** — локальний тег можна створити через `harness release`;
-- `push`: **allow** — можна пушити після зеленого гейту; force-push заборонено;
-- `merge_to_main`: **allow** — можна зливати в `main` після зеленого гейту;
-- `force_push`: **deny**;
-- `edit_translations`: **ask** — масовий переклад не входить у роботу агента;
-- `edit_canon`: **ask** — канон змінює людина;
-- `run_patcher`: **dry-run-only** — лише `--dry-run`;
-- `launch_game`: **deny**;
-- `edit_saves`: **deny**.
-
-**Версії:** перед кожним пушем піднімайте **patch** версію в
-`docs/harness/policy.json` (`0.5.0` → `0.5.1`). `harness release --push`
-відмовиться, якщо версія не піднята. Force-push заборонено.
-
-Політика — це не пісочниця. OpenCode-права в `opencode.json` є додатковим
-запобіжником, але справжнє обмеження — дисципліна агента і перевірки харнесу.
-Якщо політика каже `ask`, а виконати дію без людини неможливо — зупиніться і
-запитайте.
+OpenCode-права в `opencode.json` є додатковим запобіжником, але справжнє
+обмеження — дисципліна агента.
 
 ## Команди
 
 ```bash
-python -m tools.harness doctor
-python -m tools.harness context
-python -m tools.harness check --profile fast
-python -m tools.harness check --profile full
-python -m tools.harness task new "..." --kind fix --scope tools/
-python -m tools.harness task list
-python -m tools.harness task close <id>
-python -m tools.harness release --version 0.4.0
+python tools/validate_jsonl.py translations/uk
+python tools/status_badge.py --check
+python -m unittest discover -s tests -v
+python tools/verify.py
+python tools/qa.py
+python tools/apply.py --game-dir "D:\Games\SunlessSkies_t" --dry-run
 ```
 
 Runtime-перевірка:
@@ -76,27 +63,22 @@ python tools/coverage.py open --check
 python tools/coverage.py report
 ```
 
-На Windows те саме через `harness.cmd <command>`.
-
 ## Робочий цикл
 
-1. Прочитайте `docs/harness/README.md`, `docs/harness/policies.md` і
-   `docs/names.tsv` (хоча б заголовки).
-2. Візьміть задачу з `work/tasks/<id>/` або створіть нову.
-3. Працюйте в окремому git worktree; не редагуйте чужі файли.
-4. Після змін запустіть `python -m tools.harness check --profile fast`.
-5. Заповніть `report.md`: що змінено, чому, які перевірки, які ризики.
-6. Не комітьте `translations/uk` і не чіпайте канон без явного дозволу.
+1. Прочитайте `docs/names.tsv` (хоча б заголовки) і правила нижче.
+2. Змінюйте лише те, що потрібно для задачі.
+3. Після змін запустіть `verify`, `qa`, `validate_jsonl` і unit-тести.
+4. Для змін патчера додайте `apply --dry-run`.
+5. Не комітьте `translations/uk` і не чіпайте канон без явного дозволу.
 
-## Гейти
+## Перевірки
 
-- **fast** — синтаксис Python, `validate_jsonl`, unit-тести. Без моделей і без
-  гри.
-- **full** — додає `verify` і `qa` (потрібен `work/source/`).
-- **release** — додає `apply --dry-run`, порожній `work/runtime/open.tsv`,
-  перевірку тега й чистого дерева.
-
-`release` не запускає гру і не пише в ігрові файли.
+- `validate_jsonl` — синтаксис, дублікати ключів, відсутність англійського
+  тексту.
+- `verify` — ключі, хеші й сигнатури проти `work/source/`.
+- `qa` — глосарій, кальки, плейсхолдери.
+- `unittest` — регресії логіки даних.
+- `apply --dry-run` — збірка патча в пам’яті; нічого не записує.
 
 ## Переклад: короткі інваріанти
 
@@ -114,10 +96,7 @@ python tools/coverage.py report
 
 Наприкінці роботи поверніть:
 
-- ID задачі та статус;
 - список змінених файлів;
-- виконані команди й результат гейтів;
+- виконані команди й результат перевірок;
 - відкриті ризики або питання;
 - чи потрібне людське затвердження (канон, push, реліз).
-
-Деталі: `docs/harness/README.md`, `docs/harness/policies.md`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- Removed the harness: `tools/harness/`, `harness.cmd`, `docs/harness/`, its
+  unit tests, the harness agent and the harness policy step in CI. Direct
+  tools (`verify`, `qa`, `apply`, `validate_jsonl`, `status_badge`) remain.
+
 ## v0.5.12 — 2026-12-07
 
 ### Added
