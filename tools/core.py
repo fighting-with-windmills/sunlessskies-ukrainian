@@ -674,6 +674,38 @@ UI_QUALITY_TAGS = frozenset(
         "Affiliations",
         "Loot",
         "Enemy Loot",
+        # Possessions/Inventory category headings (Category.Curiosity). These
+        # are displayed verbatim by PossessionsController; the code literals
+        # used to pin the first groups are translated in the code corpus too.
+        "Academe",
+        "Bohemia",
+        "Establishment",
+        "Villainy",
+        "Passenger",
+        "Lodgings",
+        "Favour",
+        "Opening Narrative",
+        "Port Reports",
+        "Reach: Port Avon",
+        "Reach: Traitor's Wood",
+        "Albion: The Floating Parliament",
+        "Blue Kingdom",
+        "Blue Kingdom: Forge of Souls",
+        "Blue Kingdom: The White Well",
+        "Blue Kingdom: Death's Door",
+        "Blue Kingdom: Sky Barnet",
+        "Eleutheria: House of Rods and Chains",
+        "Ambition: The Martyr-King's Cup",
+        "Discovery: Wells",
+        "Officer: Incautious Driver",
+        "Reach: Lustrum",
+        "Reach: Leadbeater and Stainrod",
+        "Reach: Polmear and Plenty's",
+        "Albion: Most Serene Mausoleum",
+        "Correspondence Sigils – Once Lost, Now Found",
+        "Miscellaneous:",
+        "BUFFS AND DEBUFFS",
+        "Terror",
     }
 )
 

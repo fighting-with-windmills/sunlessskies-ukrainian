@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.5.12 — 2026-12-07
+
+### Added
+
+- Translated the Possessions/Inventory category headings stored in
+  `Quality.Tag`: `Bohemia`, `Favour`, `Opening Narrative`, `Passenger`,
+  `Port Reports`, `Reach: Port Avon`, `Villainy`, plus the other displayed
+  Curiosity groups (`Academe`, `Establishment`, `Lodgings`, location groups,
+  `Correspondence Sigils…`, `Miscellaneous:`, `BUFFS AND DEBUFFS`, `Terror`).
+  The `qualities` corpus is now **6294/6294**.
+- Internal tags compared in code (`Heirloom`, `Smuggling`, `_reuse`,
+  `Universal`) and the `Sunless Sea` brand stay untranslated on purpose.
+
+### Changed
+
+- The code literal used to pin the `Villainy` group to the top of the
+  Possessions list now matches the translated tag `лиходійство`.
+
 ## v0.5.11 — 2026-12-07
 
 ### Fixed
