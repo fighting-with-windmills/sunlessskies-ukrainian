@@ -181,7 +181,7 @@ def apply_discovery_verbs(env: Any) -> dict[str, int]:
         if _script_name(obj) != DISCOVERY_SCRIPT:
             continue
         try:
-            tree = obj.read_typetree()
+            tree = core.read_typetree_current(obj)
         except Exception:
             continue
         if tree.get("InteractVerb"):
@@ -218,7 +218,7 @@ def apply_to_env(
         if isinstance(digest, str) and isinstance(uk, str) and uk.strip():
             by_hash.setdefault(digest, (key, entry))
     for obj, tree, handlers in iter_objects(env):
-        raw = obj.get_raw_data()
+        raw = core.object_raw_data(obj)
         replacements: list[tuple[int, int, bytes]] = []
         seen_ranges: set[tuple[int, int]] = set()
         for handler_name, handler in handlers:
@@ -267,8 +267,8 @@ def apply_to_env(
             patched = patched[:start] + new + patched[end:]
         try:
             obj.set_raw_data(patched)
-            # Fail closed: the object must still parse and contain the new text.
-            obj.read_typetree()
+            # Fail closed: the object must still parse with the new data.
+            core.read_typetree_current(obj)
         except Exception:
             obj.set_raw_data(raw)
             continue

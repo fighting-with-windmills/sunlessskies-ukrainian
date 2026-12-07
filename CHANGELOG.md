@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.11 — 2026-12-07
+
+### Fixed
+
+- The in-memory patcher now reads the object's current bytes after an earlier
+  edit. `ObjectReader.get_raw_data()` re-read the original file, so the
+  `DiscoveryBehaviour.InteractVerb` translations (`Scavenge`, `Mine`, etc.)
+  were overwritten by the ambient-message pass. Prompt verbs on prefabs and in
+  `level*` scenes are now actually applied.
+- `Mine` is translated as `видобути` instead of `добувати`.
+
 ## v0.5.10 — 2026-12-07
 
 ### Added

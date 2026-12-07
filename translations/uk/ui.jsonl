@@ -736,8 +736,8 @@
 {"key":"ui:DiscoveryBehaviour#38526.InteractVerb","hash":"f71081fb0af48ae614362bb396a02f189c24358d014a7daa12940aa6fc2ae29e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зламати"}
 {"key":"ui:DiscoveryBehaviour#38548.InteractVerb","hash":"d128fa9c6591530db16f4e9108727dcd0f660ea0a7408c7729a984dfec8b2ee5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"пограбувати"}
 {"key":"ui:DiscoveryBehaviour#38769.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
-{"key":"ui:DiscoveryBehaviour#38837.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"добувати"}
-{"key":"ui:DiscoveryBehaviour#38857.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"добувати"}
+{"key":"ui:DiscoveryBehaviour#38837.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видобути"}
+{"key":"ui:DiscoveryBehaviour#38857.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видобути"}
 {"key":"ui:DiscoveryBehaviour#38944.InteractVerb","hash":"e2641093476bbd11c799f3294ee8715631f539643136ee8e9183f870504f7dbb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
 {"key":"ui:DiscoveryBehaviour#39026.InteractVerb","hash":"49c1e208c54a34af7a1cdac846450ea9964150efe02e47f696e4daf1d84940de","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"пришвартуватися"}
 {"key":"ui:DiscoveryBehaviour#39174.InteractVerb","hash":"49c1e208c54a34af7a1cdac846450ea9964150efe02e47f696e4daf1d84940de","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"пришвартуватися"}
@@ -754,13 +754,13 @@
 {"key":"ui:DiscoveryBehaviour#40023.InteractVerb","hash":"e2641093476bbd11c799f3294ee8715631f539643136ee8e9183f870504f7dbb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
 {"key":"ui:DiscoveryBehaviour#40060.InteractVerb","hash":"f1a13c3ad5f117befdb68e917c2e09b7e9286dce00a62e33e3d97ac0e1ddc22d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зачерпнути"}
 {"key":"ui:DiscoveryBehaviour#40094.InteractVerb","hash":"9c8bc29988c01bcff3367b85a3585990348931c8840989f86935b973d4ec5ac9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"обшукати"}
-{"key":"ui:DiscoveryBehaviour#40172.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"добувати"}
+{"key":"ui:DiscoveryBehaviour#40172.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видобути"}
 {"key":"ui:DiscoveryBehaviour#40174.InteractVerb","hash":"f1a13c3ad5f117befdb68e917c2e09b7e9286dce00a62e33e3d97ac0e1ddc22d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зачерпнути"}
 {"key":"ui:DiscoveryBehaviour#40499.InteractVerb","hash":"0c7be8d0bb204258899e3fb04936bd1395db50b3b0289e655f55f827bad988f6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дістати"}
 {"key":"ui:DiscoveryBehaviour#40545.InteractVerb","hash":"5553d9fd4c6a24edf29bec81df58b61c01075bb5a3002648903d5ab8168587e8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"рубати"}
 {"key":"ui:DiscoveryBehaviour#40606.InteractVerb","hash":"9c8bc29988c01bcff3367b85a3585990348931c8840989f86935b973d4ec5ac9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"обшукати"}
 {"key":"ui:DiscoveryBehaviour#40766.InteractVerb","hash":"5553d9fd4c6a24edf29bec81df58b61c01075bb5a3002648903d5ab8168587e8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"рубати"}
-{"key":"ui:DiscoveryBehaviour#40772.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"добувати"}
+{"key":"ui:DiscoveryBehaviour#40772.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видобути"}
 {"key":"ui:DiscoveryBehaviour#40773.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
 {"key":"ui:DiscoveryBehaviour#40784.InteractVerb","hash":"9c8bc29988c01bcff3367b85a3585990348931c8840989f86935b973d4ec5ac9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"обшукати"}
 {"key":"ui:DiscoveryBehaviour#40849.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
@@ -783,7 +783,7 @@
 {"key":"ui:DiscoveryBehaviour#41946.InteractVerb","hash":"b4cd5d1c0ce4992ca5d3f370975382a37837f88bcc0a771bb2ec9c08e4406806","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"заглибитися"}
 {"key":"ui:DiscoveryBehaviour#42055.InteractVerb","hash":"5553d9fd4c6a24edf29bec81df58b61c01075bb5a3002648903d5ab8168587e8","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"рубати"}
 {"key":"ui:DiscoveryBehaviour#42198.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}
-{"key":"ui:DiscoveryBehaviour#42522.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"добувати"}
+{"key":"ui:DiscoveryBehaviour#42522.InteractVerb","hash":"f57afb7d275a26df0de0e933b28c16f2462e84c09ad605945a4c6163f2be3baa","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"видобути"}
 {"key":"ui:DiscoveryBehaviour#42568.InteractVerb","hash":"f71081fb0af48ae614362bb396a02f189c24358d014a7daa12940aa6fc2ae29e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зламати"}
 {"key":"ui:DiscoveryBehaviour#42861.InteractVerb","hash":"49c1e208c54a34af7a1cdac846450ea9964150efe02e47f696e4daf1d84940de","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"пришвартуватися"}
 {"key":"ui:DiscoveryBehaviour#43034.InteractVerb","hash":"3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"дослідити"}

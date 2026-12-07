@@ -95,6 +95,37 @@ def _script_full_name(obj: Any) -> str:
     return script.m_ClassName
 
 
+def object_raw_data(obj: Any) -> bytes:
+    """Return an object's current bytes, including earlier in-memory edits.
+
+    ``ObjectReader.get_raw_data`` always re-reads the original file, so it
+    silently discards changes made by ``set_raw_data``/``save_typetree``.
+    """
+    data = getattr(obj, "data", None)
+    return data if data is not None else obj.get_raw_data()
+
+
+def read_typetree_current(obj: Any) -> dict[str, Any]:
+    """Read a typetree from the object's current in-memory bytes."""
+    data = getattr(obj, "data", None)
+    if data is None:
+        return obj.read_typetree()
+    from UnityPy.streams import EndianBinaryReader
+
+    old_reader = obj.reader
+    old_start = obj.byte_start
+    old_size = obj.byte_size
+    obj.reader = EndianBinaryReader(data, endian=old_reader.endian)
+    obj.byte_start = 0
+    obj.byte_size = len(data)
+    try:
+        return obj.read_typetree()
+    finally:
+        obj.reader = old_reader
+        obj.byte_start = old_start
+        obj.byte_size = old_size
+
+
 def _pptr_name(pptr: Any) -> str | None:
     try:
         if not pptr or pptr.m_PathID == 0:
