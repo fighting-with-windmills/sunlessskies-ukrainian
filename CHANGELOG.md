@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.5.10 — 2026-12-07
+
+### Added
+
+- Translated the 47 `DiscoveryBehaviour.AwardQualities[].AmbientMessage`
+  strings stored directly in prefabs, including “Not all wrecks were destroyed
+  by misfortune.” and “A cold wreck can only sustain life for so long.” The
+  `assets` corpus is now **264/264**.
+
+### Fixed
+
+- Interaction prompts no longer fall back to the English enum labels
+  “Interact”/“Loot”. Empty `DiscoveryBehaviour.InteractVerb` fields are filled
+  with `взаємодіяти`, `обшукати`, `зламати` or `прорватися` in prefabs and all
+  `level*` scenes.
+- The asset-message patcher no longer applies the same repeated message twice
+  to one object, which corrupted objects containing the same ambient message in
+  several slots.
+
+### Changed
+
+- Made the Short-Sighted Cryptozoologist female and canonical everywhere:
+  `Короткозора Криптозоологиня`; fixed the masculine `криптозоолог` forms in
+  events, quality names and the escort text.
+
 ## v0.5.9 — 2026-12-06
 
 ### Added

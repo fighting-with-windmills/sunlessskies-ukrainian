@@ -1318,6 +1318,11 @@ def patch_scene(
         report = apply_scene_translations(
             env, scene_path.stem, translations, force=force
         )
+        from tools import asset_messages
+
+        verb_report = asset_messages.apply_discovery_verbs(env)
+        report["verbs"] = verb_report
+        report["applied"] += verb_report["applied"]
         data = scene_file.save() if report["applied"] else None
     finally:
         close_unity_env(env)

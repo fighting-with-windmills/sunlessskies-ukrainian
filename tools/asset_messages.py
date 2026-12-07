@@ -1,4 +1,5 @@
-"""Asset-level message strings (``NodeZone``, ``Scout``, ``AmbientMessageSObj``).
+"""Asset-level message strings (``NodeZone``, ``Scout``, ``AmbientMessageSObj``
+and ``DiscoveryBehaviour``).
 
 These MonoBehaviours are not TextAssets and are not covered by the scene
 extractor.  They store their text as length-prefixed UTF-8 strings inside the
@@ -15,8 +16,23 @@ from typing import Any, Iterator, Mapping
 
 from tools import core
 
-TARGET_SCRIPTS = frozenset({"NodeZone", "Scout", "AmbientMessageSObj"})
+DISCOVERY_SCRIPT = "DiscoveryBehaviour"
+TARGET_SCRIPTS = frozenset(
+    {"NodeZone", "Scout", "AmbientMessageSObj", DISCOVERY_SCRIPT}
+)
 HANDLER_FIELDS = ("MessageReplacement", "SomethingFound", "NothingFound", "AmbientMessages")
+
+# ``DiscoveryBehaviour.InteractVerb`` is a display-only field. When it is empty
+# the game falls back to the English ``[Description]`` values baked into the
+# ``DiscoveryInteraction.Type`` enum in Assembly-CSharp.dll. Those attribute
+# strings are not in the ``#US`` heap, so the code patcher cannot reach them;
+# filling the empty verb with the Ukrainian equivalent is the safe fix.
+DISCOVERY_VERBS = {
+    0: "взаємодіяти",  # Interact
+    1: "обшукати",  # Loot
+    2: "зламати",  # Break Open
+    3: "прорватися",  # Smash Through
+}
 
 
 def _align4(position: int) -> int:
@@ -47,6 +63,27 @@ def _handlers(tree: Mapping[str, Any]) -> list[tuple[str, Mapping[str, Any]]]:
     return found
 
 
+def _discovery_handler(
+    tree: Mapping[str, Any],
+) -> tuple[str, Mapping[str, Any]] | None:
+    """Return the ``AwardQualities[].AmbientMessage`` strings as a handler."""
+    messages: list[dict[str, str]] = []
+    for i, quality in enumerate(tree.get("AwardQualities") or []):
+        if not isinstance(quality, Mapping):
+            continue
+        message = quality.get("AmbientMessage")
+        if isinstance(message, str) and message.strip():
+            messages.append(
+                {
+                    "Message": message,
+                    "__slot__": f"AwardQualities[{i}].AmbientMessage",
+                }
+            )
+    if not messages:
+        return None
+    return "AwardQualities", {"MessageCollection": [{"MessageData": messages}]}
+
+
 def _iter_messages(handler: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
     for i, collection in enumerate(handler.get("MessageCollection") or []):
         if not isinstance(collection, Mapping):
@@ -56,20 +93,28 @@ def _iter_messages(handler: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
                 continue
             message = data.get("Message")
             if isinstance(message, str) and message.strip():
-                yield f"MessageCollection[{i}].MessageData[{j}].Message", message
+                slot = data.get("__slot__") or (
+                    f"MessageCollection[{i}].MessageData[{j}].Message"
+                )
+                yield str(slot), message
 
 
 def iter_objects(env: Any) -> Iterator[tuple[Any, Mapping[str, Any], list[tuple[str, Mapping[str, Any]]]]]:
     for obj in env.objects:
         if obj.type.name != "MonoBehaviour":
             continue
-        if _script_name(obj) not in TARGET_SCRIPTS:
+        script = _script_name(obj)
+        if script not in TARGET_SCRIPTS:
             continue
         try:
             tree = obj.read_typetree()
         except Exception:
             continue
         handlers = _handlers(tree)
+        if script == DISCOVERY_SCRIPT:
+            discovery = _discovery_handler(tree)
+            if discovery is not None:
+                handlers.append(discovery)
         if handlers:
             yield obj, tree, handlers
 
@@ -122,6 +167,37 @@ def extract(paths: list[Path], only: set[str] | None = None) -> list[dict[str, A
     return entries
 
 
+def apply_discovery_verbs(env: Any) -> dict[str, int]:
+    """Fill empty ``DiscoveryBehaviour.InteractVerb`` fields with Ukrainian.
+
+    The game builds the interaction prompt from this field and falls back to
+    the English enum descriptions when it is empty. Scenes and prefabs contain
+    many such objects, so the fallback is visible throughout the game.
+    """
+    report = {"applied": 0}
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        if _script_name(obj) != DISCOVERY_SCRIPT:
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        if tree.get("InteractVerb"):
+            continue
+        verb = DISCOVERY_VERBS.get(tree.get("InteractionType"))
+        if verb is None:
+            continue
+        tree["InteractVerb"] = verb
+        try:
+            obj.save_typetree(tree)
+        except Exception:
+            continue
+        report["applied"] += 1
+    return report
+
+
 def apply_to_env(
     env: Any,
     translations: Mapping[str, Mapping[str, Any]],
@@ -144,6 +220,7 @@ def apply_to_env(
     for obj, tree, handlers in iter_objects(env):
         raw = obj.get_raw_data()
         replacements: list[tuple[int, int, bytes]] = []
+        seen_ranges: set[tuple[int, int]] = set()
         for handler_name, handler in handlers:
             for slot, source in _iter_messages(handler):
                 digest = core.sha256_text(source)
@@ -175,7 +252,12 @@ def apply_to_env(
                     )
                     continue
                 while start >= 0:
-                    replacements.append((start, start + len(old), new))
+                    span = (start, start + len(old))
+                    # The same message can occur in several slots of one object;
+                    # process each byte range only once.
+                    if span not in seen_ranges:
+                        seen_ranges.add(span)
+                        replacements.append((span[0], span[1], new))
                     start = raw.find(old, start + len(old))
         if not replacements:
             continue
@@ -191,6 +273,9 @@ def apply_to_env(
             obj.set_raw_data(raw)
             continue
         report["applied"] += len(replacements)
+    verb_report = apply_discovery_verbs(env)
+    report["verbs"] = verb_report
+    report["applied"] += verb_report["applied"]
     return report
 
 

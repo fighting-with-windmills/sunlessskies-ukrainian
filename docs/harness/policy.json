@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.5.9",
+  "version": "0.5.10",
   "release": {
     "tag_prefix": "v",
     "scheme": "semver",
