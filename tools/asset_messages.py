@@ -17,6 +17,7 @@ from typing import Any, Iterator, Mapping
 from tools import core
 
 DISCOVERY_SCRIPT = "DiscoveryBehaviour"
+PLAYER_CONTROLLER_SCRIPT = "PlayerController"
 TARGET_SCRIPTS = frozenset(
     {"NodeZone", "Scout", "AmbientMessageSObj", DISCOVERY_SCRIPT}
 )
@@ -99,11 +100,71 @@ def _iter_messages(handler: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
                 yield str(slot), message
 
 
+def _scan_display_strings(raw: bytes) -> list[str]:
+    """Find length-prefixed, sentence-like UTF-8 strings in a raw object.
+
+    ``PlayerController`` keeps its ambient and region-edge messages in nested
+    arrays that the typetree generator cannot parse for this build. The strings
+    are still simple length-prefixed payloads, so scan the object conservatively
+    and keep only strings that look like displayed prose.
+    """
+    found: list[str] = []
+    seen: set[str] = set()
+    for offset in range(0, len(raw) - 8):
+        length = struct.unpack_from("<i", raw, offset)[0]
+        if not 10 <= length <= 500:
+            continue
+        end = offset + 4 + length
+        if end > len(raw):
+            continue
+        try:
+            text = raw[offset + 4 : end].decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if text in seen:
+            continue
+        if any(ord(char) < 9 for char in text):
+            continue
+        if " " not in text or not any(char.isalpha() for char in text):
+            continue
+        if not (any(char.islower() for char in text) or text.endswith((".", "!", "?", "…"))):
+            continue
+        seen.add(text)
+        found.append(text)
+    return found
+
+
+def _raw_handler(strings: list[str]) -> tuple[str, Mapping[str, Any]]:
+    return (
+        "RawStrings",
+        {
+            "MessageCollection": [
+                {
+                    "MessageData": [
+                        {"Message": text, "__slot__": f"RawStrings[{i}]"}
+                        for i, text in enumerate(strings)
+                    ]
+                }
+            ]
+        },
+    )
+
+
 def iter_objects(env: Any) -> Iterator[tuple[Any, Mapping[str, Any], list[tuple[str, Mapping[str, Any]]]]]:
     for obj in env.objects:
         if obj.type.name != "MonoBehaviour":
             continue
         script = _script_name(obj)
+        if not script:
+            try:
+                script = core._script_full_name(obj)
+            except Exception:
+                continue
+        if script == PLAYER_CONTROLLER_SCRIPT:
+            strings = _scan_display_strings(core.object_raw_data(obj))
+            if strings:
+                yield obj, {}, [_raw_handler(strings)]
+            continue
         if script not in TARGET_SCRIPTS:
             continue
         try:
@@ -267,8 +328,10 @@ def apply_to_env(
             patched = patched[:start] + new + patched[end:]
         try:
             obj.set_raw_data(patched)
-            # Fail closed: the object must still parse with the new data.
-            core.read_typetree_current(obj)
+            # Fail closed where the typetree is readable. Raw-scanned objects
+            # (PlayerController) have no usable typetree for this build.
+            if tree:
+                core.read_typetree_current(obj)
         except Exception:
             obj.set_raw_data(raw)
             continue

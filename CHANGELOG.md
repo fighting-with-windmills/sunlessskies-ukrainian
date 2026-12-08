@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## v0.5.13 — 2026-12-08
+
+### Added
+
+- Translated the four `PlayerController` ambient/region-edge messages reported
+  in game: experience gain, the grim foreboding, the living-sky edge warning
+  and the gloomy disquiet/morale warning.
+- The asset patcher now scans `PlayerController` string arrays directly; its
+  typetree is not readable for this build.
+
+### Changed
+
+- `A Narrow Escape` is now `Ледве врятувалися` and `An Esteemed Predecessor`
+  is `Шановний попередник`.
 
 ### Removed
 
