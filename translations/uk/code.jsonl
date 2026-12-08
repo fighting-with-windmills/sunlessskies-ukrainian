@@ -1082,7 +1082,7 @@
 {"key":"code:b3ef45431e4fc5af","hash":"b3ef45431e4fc5aff87f81e4171b3d328dd36612d4f096c1a624b6260b9230ae","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:d341c35d5f8989c3","hash":"d341c35d5f8989c37260b6f5f47d52bba036a5a43c8b31a144affd2d90e28e22","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:5ed8eba1194af7b4","hash":"5ed8eba1194af7b4c3804917153910dfc81ccb72ebd9e6121fbf1fc3b681c343","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:758f487fe8e9fcc5","hash":"758f487fe8e9fcc59cec4694d95a9032224f967b29f39543a1fb04e2901b079e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"інвентар"}
+{"key":"code:758f487fe8e9fcc5","hash":"758f487fe8e9fcc59cec4694d95a9032224f967b29f39543a1fb04e2901b079e","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"речі"}
 {"key":"code:73cacd0d887a8881","hash":"73cacd0d887a88811a629be0e3e7b459fa2745fa15b7c0778404c40e09ced8c4","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"спорядити/зняти"}
 {"key":"code:c83cb8b66d3245d6","hash":"c83cb8b66d3245d6d57b1b356ad858ba275d19abecfd51ac64a167472b6e5d5c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"позбутися"}
 {"key":"code:d09252c46a7b55e6","hash":"d09252c46a7b55e632764e08731ef10a6d95a5409873cada88871b4531a6e640","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"покинути"}
