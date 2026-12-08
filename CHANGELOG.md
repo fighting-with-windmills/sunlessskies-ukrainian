@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.14 — 2026-12-08
+
+### Added
+
+- Translated the remaining **74** `PlayerController` ambient, morale, fuel,
+  supply, damage, full-steam and region-edge messages. All **78** strings in
+  that component are now Ukrainian; the `assets` corpus is **342/342**.
+
 ## v0.5.13 — 2026-12-08
 
 ### Added
