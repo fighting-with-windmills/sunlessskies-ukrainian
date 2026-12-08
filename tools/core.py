@@ -1794,17 +1794,25 @@ def patch_game(
     *,
     force: bool = False,
     font_fallbacks: bool = True,
+    progress: Callable[[str, float, int], None] | None = None,
 ) -> dict[str, Any]:
     """Patch both resources.assets and the code strings in Assembly-CSharp.dll.
 
     Reads only; nothing is written. The returned dict holds the status of each
     file, the patched bytes (``None`` when unchanged) and the reports.
+    ``progress`` receives ``(label, completed, total)`` and lets the installer
+    show a moving progress bar during the slow in-memory build.
     """
     game_dir = Path(game_dir)
     assets = find_assets_path(game_dir)
     backup_dir = backup_dir_for(game_dir)
     result: dict[str, Any] = {"assets_path": assets, "backup_dir": backup_dir}
 
+    def notify(label: str, completed: float, total: int = 5) -> None:
+        if progress is not None:
+            progress(label, completed, total)
+
+    notify("Читаю файли гри", 0)
     assets_current = assets.read_bytes()
     assets_status = backup_status(backup_dir, assets_current)
     if assets_status == "mismatch" and not force:
@@ -1814,6 +1822,7 @@ def patch_game(
             "Restore the backup first, or use --force to treat the current file "
             "as a clean original."
         )
+    notify("Готую resources.assets", 1)
     assets_patched, reports, font_report = patch_assets(
         assets,
         translations,
@@ -1834,6 +1843,7 @@ def patch_game(
         font_report=font_report,
     )
 
+    notify("Готую код гри", 2)
     dll = find_managed_dll(game_dir)
     if dll.is_file():
         dll_current = dll.read_bytes()
@@ -1868,7 +1878,12 @@ def patch_game(
 
     scene_patches: list[dict[str, Any]] = []
     scene_seen: set[str] = set()
-    for scene in find_scene_files(game_dir):
+    scenes = find_scene_files(game_dir)
+    for scene_index, scene in enumerate(scenes, 1):
+        notify(
+            f"Готую сцени ({scene_index}/{len(scenes)})",
+            3 + (scene_index - 1) / max(len(scenes), 1),
+        )
         current = scene.read_bytes()
         status = scene_status(backup_dir, scene.name, current)
         if status == "mismatch" and not force:
@@ -1907,6 +1922,7 @@ def patch_game(
         set(reports.get("_unused_translation_keys", [])) - scene_seen
     )
     result["scene_patches"] = scene_patches
+    notify("Готую додаткові активи", 4)
     extra_asset_patches = patch_extra_assets(assets.parent, translations, force=force)
     extra_seen: set[str] = set()
     for patch in extra_asset_patches:
@@ -1915,6 +1931,7 @@ def patch_game(
         set(reports.get("_unused_translation_keys", [])) - extra_seen
     )
     result["extra_asset_patches"] = extra_asset_patches
+    notify("Завершую", 5)
     return result
 
 

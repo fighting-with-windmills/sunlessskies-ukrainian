@@ -14,10 +14,13 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import math
 import os
 import shutil
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,6 +53,74 @@ def header(title: str) -> None:
     say(f"  {title}")
     say("=" * 64)
     say()
+
+
+class ProgressBar:
+    """Animated console progress bar for the slow in-memory patch build."""
+
+    def __init__(self, label: str = "Готую файли гри", width: int = 24) -> None:
+        self.label = label
+        self.width = width
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._start = time.monotonic()
+        self._stage_start = self._start
+        self._stage_label = label
+        self._completed = 0.0
+        self._total = 5
+        self._interactive = sys.stdout.isatty()
+        self._last_len = 0
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self) -> None:
+        if self._interactive:
+            self._thread.start()
+        else:
+            say(f"{self.label}...")
+
+    def set_stage(self, label: str, completed: float, total: int = 5) -> None:
+        with self._lock:
+            changed = label != self._stage_label
+            self._stage_label = label
+            self._stage_start = time.monotonic()
+            self._completed = float(completed)
+            self._total = max(int(total), 1)
+        if changed and not self._interactive:
+            say(f"{label}...")
+
+    def _run(self) -> None:
+        while not self._stop.wait(0.12):
+            now = time.monotonic()
+            with self._lock:
+                label = self._stage_label
+                stage_start = self._stage_start
+                completed = self._completed
+                total = self._total
+            elapsed = now - self._start
+            # Advance smoothly inside the current stage without ever going
+            # backwards; a very long stage approaches, but does not reach, its
+            # end until the next stage starts.
+            sub = 0.85 * (1.0 - math.exp(-(now - stage_start) / 15.0))
+            fraction = min(0.99, (completed + sub) / max(total, 1))
+            filled = int(fraction * self.width)
+            bar = "#" * filled + "-" * (self.width - filled)
+            line = f"{label} [{bar}] {fraction * 100:3.0f}%  {elapsed:4.1f} с"
+            pad = max(0, self._last_len - len(line))
+            sys.stdout.write("\r" + line + (" " * pad))
+            sys.stdout.flush()
+            self._last_len = len(line)
+
+    def finish(self, label: str = "Готово") -> None:
+        self._stop.set()
+        elapsed = time.monotonic() - self._start
+        if self._interactive:
+            self._thread.join(timeout=1.0)
+            line = f"{label} [{'#' * self.width}] 100%  {elapsed:4.1f} с"
+            pad = max(0, self._last_len - len(line))
+            sys.stdout.write("\r" + line + (" " * pad) + "\n")
+            sys.stdout.flush()
+        else:
+            say(f"{label} ({elapsed:.1f} с)")
 
 
 def pause() -> None:
@@ -266,20 +337,30 @@ def main(argv: list[str] | None = None) -> int:
             say(f"Вступне відео: {video_path}")
 
     backup_dir = core.backup_dir_for(game_dir)
+    say()
+    progress = ProgressBar("Готую файли гри")
+    progress.start()
     try:
         result = core.patch_game(
             game_dir,
             translations,
             force=args.force,
             font_fallbacks=not args.no_fonts,
+            progress=progress.set_stage,
         )
     except RuntimeError as exc:
+        progress.finish("Помилка")
+        say()
         say("Схоже, гру оновили або файли змінив інший мод.")
         say(f"  {exc}")
         say("Безпечні варіанти:")
         say("  1) спершу відновити оригінал:  restore.cmd")
         say("  2) якщо ви впевнені, що поточні файли чисті, запустіть з --force")
         return 2
+    except BaseException:
+        progress.finish("Помилка")
+        raise
+    progress.finish("Готово")
 
     reports = result["text_reports"]
     font_report = result["font_report"]
