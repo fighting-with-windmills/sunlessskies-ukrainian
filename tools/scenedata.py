@@ -195,6 +195,11 @@ def _scan_fields(
         "label": label,
         "description_start": description_start,
         "description": description,
+        # ``WarpTo`` is a logic value used by PlayerController.WarpGate. It is
+        # not translated as display text, but it must be kept in sync with the
+        # translated RegionData.Name or region changes fail with NRE.
+        "warp_start": after_description,
+        "warp_to": warp_to,
     }
 
 
@@ -271,11 +276,59 @@ def _replace(raw: bytes, replacements: list[tuple[int, int, str]]) -> bytes | No
     return output
 
 
+def _region_aliases(
+    env: Any,
+    translations: Mapping[str, Mapping[str, Any]],
+) -> dict[str, str]:
+    """Map region names used in game logic to the visible ``RegionData.Name``.
+
+    ``PlayerController.WarpGate`` compares ``RegionData.Name`` with
+    ``SceneData.WarpTo`` and with the ``[MOVE_TO_REGION],<name>`` exotic effect.
+    Once the visible region names are translated, those logic values must use
+    the same form or the lookup returns null and the game hangs on the loading
+    screen.
+
+    The map contains the source-name alias and, when a region is already
+    translated, the canonical English alias as well. That keeps the patcher
+    idempotent when it is run against a previously patched file.
+    """
+    aliases: dict[str, str] = {}
+    visible: set[str] = set()
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            full_name = core._script_full_name(obj)
+        except Exception:
+            continue
+        if not full_name.endswith("RegionData"):
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        source = tree.get("Name")
+        key = f"ui:RegionData#{obj.path_id}.Name"
+        entry = translations.get(key)
+        unit = entry.get("uk") if entry else None
+        if isinstance(source, str) and source.strip():
+            if isinstance(unit, str) and unit.strip():
+                aliases[source] = unit
+                visible.add(unit)
+            elif source.strip():
+                visible.add(source)
+    for english, ukrainian in core.canon_name_map().items():
+        if ukrainian in visible and english not in aliases:
+            aliases[english] = ukrainian
+    return aliases
+
+
 def apply_to_env(
     env: Any,
     translations: Mapping[str, Mapping[str, Any]],
     *,
     force: bool = False,
+    region_aliases: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Patch chart labels/descriptions in an already loaded asset environment."""
     report: dict[str, Any] = {
@@ -288,6 +341,8 @@ def apply_to_env(
         "seen": set(),
         "objects": 0,
     }
+    if region_aliases is None:
+        region_aliases = _region_aliases(env, translations)
     for obj, raw in iter_scenedata_objects(env):
         level = f"SceneData#{obj.path_id}"
         replacements: list[tuple[int, int, str]] = []
@@ -345,6 +400,14 @@ def apply_to_env(
                 replacements.append((start, end, unit))
                 expected[key] = unit
 
+            warp_to = record.get("warp_to")
+            if isinstance(warp_to, str) and warp_to in region_aliases:
+                alias = region_aliases[warp_to]
+                start = record["warp_start"]
+                end = _align4(start + 4 + len(warp_to.encode("utf-8")))
+                replacements.append((start, end, alias))
+                expected[f"scenedata:{level}.Record[{index}].WarpTo"] = alias
+
         if not replacements:
             continue
         patched = _replace(raw, replacements)
@@ -373,5 +436,7 @@ def _verify_patched(patched: bytes, original: bytes, expected: dict[str, str]) -
         if old["guid"] != new["guid"] or old["name"] != new["name"]:
             return False
         if old["label"] != new["label"] and new["label"] not in expected.values():
+            return False
+        if old["warp_to"] != new["warp_to"] and new["warp_to"] not in expected.values():
             return False
     return True

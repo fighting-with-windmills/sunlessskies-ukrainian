@@ -58,12 +58,35 @@
 - `core.patch_game()` приймає необов'язковий callback прогресу; `apply.py`
   продовжує працювати без нього.
 
-## Не випущено
+## v0.5.20 — 2026-12-12
+
+### Виправлено
+
+- Перехід між регіонами: `[MOVE_TO_REGION]` тепер синхронізовано з
+  перекладеними `RegionData.Name`, інакше `WarpGate` не знаходив регіон і гра
+  зависала на Loading.
+- Карта (TAB): `ChartController.ReturnRegionPosition` отримує перекладені
+  назви регіонів лише в цьому методі; `ReturnPositionWithRegionOffset` і
+  `NodeZoneSpawner` зберігають англійські літерали. Це усуває
+  `NullReferenceException` у `ChartCamera.SetZoom` і повертає перемикання
+  регіонів.
+- Маска дослідженого туману більше не переноситься між регіонами. У старих
+  сейвах, де вона вже задубльована, потрібне одноразове скидання туману.
+- `Luck` і `Affiliation`: code-літерали узгоджено з перекладеними
+  `Quality.Name`.
+
+### Додано
+
+- Тести `tests/test_scenedata_warp.py` і `tests/test_code_logic_names.py`, які
+  перевіряють синхронізацію назв регіонів, `WarpTo`, `[MOVE_TO_REGION]`,
+  `Luck` і `Affiliation`.
 
 ### Змінено
 
 - Нові секції `CHANGELOG.md` і release notes пишемо українською; історичні
   записи до v0.5.14 не перекладаємо.
+- Тестову копію перейменовано на `D:\Games\SunlessSkies_test`; еталонна
+  англійська копія — `D:\Games\SunlessSkies_original`.
 
 ## v0.5.14 — 2026-12-08
 

@@ -86,7 +86,7 @@ allowance. Для оцінки стилю достатньо семплу; дл�
 
 ```powershell
 .\.venv\Scripts\python tools\apply.py `
-  --game-dir "D:\Games\SunlessSkies_t" `
+  --game-dir "D:\Games\SunlessSkies_test" `
   --translations work\alt\gemini-4-argon-merged `
   --yes --no-video
 ```
@@ -98,7 +98,7 @@ allowance. Для оцінки стилю достатньо семплу; дл�
 
 ```powershell
 .\.venv\Scripts\python tools\apply.py `
-  --game-dir "D:\Games\SunlessSkies_t" `
+  --game-dir "D:\Games\SunlessSkies_test" `
   --translations translations\uk `
   --yes --no-video
 ```

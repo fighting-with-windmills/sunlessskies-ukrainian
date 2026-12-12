@@ -2514,7 +2514,7 @@
 {"key":"code:26f8567f25691822","hash":"26f8567f2569182294c3fa5b9f9cb2270b554eef628b4c149cf82a42888ff4ae","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"скринька"}
 {"key":"code:28675269aeb901e1","hash":"28675269aeb901e1a7da7f50bdb9b63ba0b6816abe4076e059c2d12c67ed6fcf","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Світ ледь помітно хитається на своїй осі."}
 {"key":"code:2de96f523aafdd54","hash":"2de96f523aafdd548704d5f3e0b38c839a3e54157615423b2a6cada0e19d4da9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:382e766581df7c49","hash":"382e766581df7c496ef87244f943dedcd74d6b6aab8af8789df88a6a22d170eb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
+{"key":"code:382e766581df7c49","hash":"382e766581df7c496ef87244f943dedcd74d6b6aab8af8789df88a6a22d170eb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"удача"}
 {"key":"code:ade0c2ebe015cbcc","hash":"ade0c2ebe015cbccf827e99617921e05822b613d3ad2cb6a6c551f14026156be","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"без випробування"}
 {"key":"code:7f90ee975af97cc0","hash":"7f90ee975af97cc0ab5339c399813c92cb375b9646efb0b4db68dd1881320482","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ваші дії відновлено!"}
 {"key":"code:e346a45c1f4aee54","hash":"e346a45c1f4aee543a6348cffabd1d73778eb31519e60a97b648586d20112c0b","sig":{"kind":"text","tags":["</a>","<a href=\"hybrid:Myself/ShowMyselfPage\">"],"placeholders":[]},"uk":"Ви маєте нагоду змінити своє обличчя! Скористайтеся нею на <a href=\"hybrid:Myself/ShowMyselfPage\">сторінці «Я»</a>."}
@@ -3034,7 +3034,7 @@
 {"key":"code:7ca11bb38431b4a8","hash":"7ca11bb38431b4a82ada586589a0c6da4e62b83e77ce7a2cd85ebebc8e9162d3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:9f13e865fe3f29c8","hash":"9f13e865fe3f29c83312a73d0e6d33d960247edaf299948015a290f28f418a33","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:90391649f4a61fd3","hash":"90391649f4a61fd38d572c99f3ead887dace46592786b80d4fdfa84ee4baadba","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:a3b887a29e39697c","hash":"a3b887a29e39697c4fafdbf2b16b8892b402c3fedc10b85cbfd74d8278813293","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
+{"key":"code:a3b887a29e39697c","hash":"a3b887a29e39697c4fafdbf2b16b8892b402c3fedc10b85cbfd74d8278813293","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"зв’язки"}
 {"key":"code:42038933ef272f8f","hash":"42038933ef272f8fbd9000246d616f36d09a6b2cc6bdf752d2f875a27ee4fd0f","sig":{"kind":"text","tags":["</b>","<b>"],"placeholders":[]},"uk":"<b>потребує: </b><color="}
 {"key":"code:88f83d79b77379ca","hash":"88f83d79b77379cadb31a9dbb0097463fe3d970011778d69cf3067e7750ad731","sig":{"kind":"text","tags":["</color>"],"placeholders":[]},"uk":""}
 {"key":"code:ecab611fbc4376c5","hash":"ecab611fbc4376c5c24f02bffff295df7748dfe463752bc4aaa80ed9b4460d26","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}

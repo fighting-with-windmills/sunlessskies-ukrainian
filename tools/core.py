@@ -573,21 +573,114 @@ def apply_translations_to_items(
     return report
 
 
+def canon_name_map() -> dict[str, str]:
+    """Load ``docs/names.tsv`` for logic strings that embed proper names."""
+    path = ROOT_DIR / "docs" / "names.tsv"
+    if not path.is_file():
+        return {}
+    result: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) >= 2 and parts[0].strip() and parts[1].strip():
+            result[parts[0].strip()] = parts[1].strip()
+    return result
+
+
+# ``ChartController.ReturnRegionPosition`` positions chart region objects by
+# matching ``RegionData.Name``.  The same literals are also used by
+# ``ReturnPositionWithRegionOffset`` and ``PlayerController.WarpGate``, where
+# the English enum/region name is still required.  Only the chart-position
+# method gets the translated value.
+CHART_REGION_CONTEXT = "ChartController.ReturnRegionPosition"
+WARP_GATE_CONTEXT = "PlayerController.WarpGate"
+CHART_REGION_CONTEXTS = (CHART_REGION_CONTEXT, WARP_GATE_CONTEXT)
+CHART_REGION_ALIASES = {
+    "Albion": "Albion",
+    "Eleutheria": "Eleutheria",
+    "Blue Kingdom": "The Blue Kingdom",
+}
+
+
+def code_context_replacements(
+    translations: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[tuple[str, str], str]:
+    """Return context-specific ``ldstr`` replacements for the chart layout."""
+    names = canon_name_map()
+    active: set[str] | None = None
+    if translations:
+        active = set()
+        for key, entry in translations.items():
+            if key.startswith("ui:RegionData#") and key.endswith(".Name"):
+                translated = entry.get("uk")
+                if isinstance(translated, str) and translated.strip():
+                    active.add(translated.strip())
+    replacements: dict[tuple[str, str], str] = {}
+    for literal, canonical in CHART_REGION_ALIASES.items():
+        translated = names.get(canonical)
+        if not translated or translated == literal:
+            continue
+        if active is not None and translated not in active:
+            continue
+        for context in CHART_REGION_CONTEXTS:
+            replacements[(literal, context)] = translated
+    return replacements
+
+
+def apply_move_region_aliases(
+    items: Sequence[Mapping[str, Any]],
+    aliases: Mapping[str, str],
+) -> int:
+    """Keep ``[MOVE_TO_REGION],<name>`` logic effects in sync with UI names.
+
+    Exotic effects are not display text: they are executed by
+    ``ExoticEffectService`` and passed to ``PlayerController.Warp``. When the
+    region's visible name is translated, this argument must be translated too,
+    otherwise ``WarpGate`` cannot find the destination region.
+    """
+    prefix = "[MOVE_TO_REGION],"
+    changed = 0
+
+    def walk(node: Any) -> None:
+        nonlocal changed
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if isinstance(value, str) and value.startswith(prefix):
+                    name = value[len(prefix) :].strip()
+                    if name in aliases:
+                        node[key] = prefix + aliases[name]
+                        changed += 1
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for item in items:
+        walk(item)
+    return changed
+
+
 def apply_translations_to_assets(
     text_assets: Mapping[str, bytes],
     translations: Mapping[str, Mapping[str, Any]],
     *,
     force: bool = False,
+    region_aliases: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, bytes], dict[str, Any]]:
     """Return patched TextAsset bytes and a per-database report."""
     output: dict[str, bytes] = {}
     reports: dict[str, Any] = {}
     all_seen: set[str] = set()
+    aliases = region_aliases if region_aliases is not None else {}
     for db in sorted(text_assets):
         items = parse_db(text_assets[db], db)
         report = apply_translations_to_items(items, db, translations, force=force)
         all_seen.update(report.pop("seen"))
-        if report["applied"]:
+        logic_aliases = apply_move_region_aliases(items, aliases)
+        report["logic_aliases"] = logic_aliases
+        if report["applied"] or logic_aliases:
             new_raw = serialize_db(items, db)
             # Fail closed: a changed database must still parse completely.
             parse_db(new_raw, db)
@@ -1431,10 +1524,10 @@ CODE_PROTECTED_ALLOW = frozenset({"Keyboard/Mouse", "On/Off", "Yes/No"})
 # Literals used as identifiers in comparisons, dictionary keys, layers, tags,
 # Rewired maps or transform lookups. Translating them breaks game logic.
 CODE_LOGIC_STRINGS = frozenset({
-    "Affiliation", "Albion", "Background", "Blue Kingdom", "Chart",
+    "Albion", "Background", "Blue Kingdom", "Chart",
     "Default", "Done", "Dropdown List", "Eleutheria",
     "Facets", "Fog", "Hard Surface", "Heirloom",
-    "Hierloom", "Icon", "Luck", "Martyr-King's",
+    "Hierloom", "Icon", "Martyr-King's",
     "Medium Surface", "Platform", "Prospect Opportunities",
     "Reuse", "Smuggling", "Soft Surface", "The Blue Kingdom",
     "The Martyr-King's Cup", "The Truth", "UI", "Version", "clay",
@@ -1517,6 +1610,7 @@ def apply_code_translations(
     assembly = managed.Assembly(dll_bytes)
     report: dict[str, Any] = {
         "applied": 0,
+        "context_applied": 0,
         "unchanged": 0,
         "skipped": 0,
         "missing": 0,
@@ -1525,6 +1619,7 @@ def apply_code_translations(
         "seen": set(),
     }
     replacements: dict[str, str] = {}
+    context_replacements = code_context_replacements(translations)
     for item in assembly.strings:
         key = code_key(item.text)
         report["seen"].add(key)
@@ -1549,7 +1644,22 @@ def apply_code_translations(
         replacements[item.text] = translation
         report["applied"] += 1
 
-    patched = assembly.patch(replacements) if replacements else None
+    for item in assembly.strings:
+        for context in item.contexts:
+            translation = managed._context_translation(
+                item.text, context, context_replacements
+            )
+            if translation is not None and translation != item.text:
+                report["context_applied"] += 1
+
+    patched = (
+        assembly.patch(
+            replacements,
+            context_replacements=context_replacements,
+        )
+        if replacements or context_replacements
+        else None
+    )
     return patched, report
 
 
@@ -1746,18 +1856,29 @@ def patch_assets(
     source_path = Path(source_path) if source_path is not None else assets_path
     data_dir = Path(data_dir) if data_dir is not None else assets_path.parent
     original = load_text_assets(source_path)
-    patched, reports = apply_translations_to_assets(original, translations, force=force)
-    seen_keys = set(reports.pop("_seen_keys", []))
-
     env, resfile = load_unity_env(source_path, data_dir)
     try:
         from tools import scenedata
+
+        region_aliases = scenedata._region_aliases(env, translations)
+        patched, reports = apply_translations_to_assets(
+            original,
+            translations,
+            force=force,
+            region_aliases=region_aliases,
+        )
+        seen_keys = set(reports.pop("_seen_keys", []))
 
         changed = set_text_assets(env, patched, original)
         ui_report = apply_ui_translations(env, translations, force=force)
         seen_keys.update(ui_report.pop("seen"))
         reports["ui"] = ui_report
-        scenedata_report = scenedata.apply_to_env(env, translations, force=force)
+        scenedata_report = scenedata.apply_to_env(
+            env,
+            translations,
+            force=force,
+            region_aliases=region_aliases,
+        )
         seen_keys.update(scenedata_report.pop("seen"))
         reports["scenedata"] = scenedata_report
         from tools import asset_messages

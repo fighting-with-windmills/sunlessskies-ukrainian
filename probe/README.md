@@ -25,17 +25,17 @@ The build script expects:
 ```
 
 `-Install` copies the Doorstop files, `ProbeLoader.dll` and `0Harmony.dll` into
-`D:\Games\SunlessSkies_t`, rewrites `doorstop_config.ini`, and removes the old
+`D:\Games\SunlessSkies_test`, rewrites `doorstop_config.ini`, and removes the old
 broken `BepInEx` folder. It never launches the game.
 
 ## Run
 
-1. Launch the **patched** test copy (`D:\Games\SunlessSkies_t`), not the live
+1. Launch the **patched** test copy (`D:\Games\SunlessSkies_test`), not the live
    game.
 2. Play normally (menu, chart, port, event, journal).
-3. Check `D:\Games\SunlessSkies_t\probe\loader.log`:
+3. Check `D:\Games\SunlessSkies_test\probe\loader.log`:
    `loader start`, `log: ...`, `patched TMPro.TMP_Text::set_text`, `ready`.
-4. Logs appear in `D:\Games\SunlessSkies_t\probe\logs\session-*.jsonl`.
+4. Logs appear in `D:\Games\SunlessSkies_test\probe\logs\session-*.jsonl`.
 5. Import them:
 
 ```powershell

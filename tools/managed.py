@@ -419,6 +419,19 @@ class CodeString:
         return "; ".join(unique[:3])
 
 
+def _context_translation(
+    text: str,
+    context: str,
+    context_replacements: dict[tuple[str, str], str] | None,
+) -> str | None:
+    if not context_replacements:
+        return None
+    for (literal, needle), translation in context_replacements.items():
+        if literal == text and needle in context:
+            return translation
+    return None
+
+
 class Assembly:
     def __init__(self, data: bytes):
         self.data = data
@@ -479,34 +492,52 @@ class Assembly:
 
     # -- patching
 
-    def patch(self, replacements: dict[str, str]) -> bytes:
-        """Return a new assembly with *replacements* (source text -> translation)."""
+    def patch(
+        self,
+        replacements: dict[str, str],
+        *,
+        context_replacements: dict[tuple[str, str], str] | None = None,
+    ) -> bytes:
+        """Return a new assembly with *replacements* (source text -> translation).
+
+        ``context_replacements`` maps ``(literal, context substring)`` to a
+        translation and applies only to matching ``ldstr`` operands.  This is
+        used when the same literal is logic text in one method (and must stay
+        English) but display/comparison text in another (and must be
+        translated).
+        """
         data = self.data
         if self.pe.is_patched:
             raise PeError("assembly is already patched; rebuild from the original file")
         us = self.metadata.streams["#US"]
         us_bytes = bytearray(data[us.offset:us.offset + us.size])
-        remap: dict[int, int] = {}
+        appended: dict[str, int] = {}
+        operand_remap: dict[int, int] = {}
         for item in self.strings:
-            translation = replacements.get(item.text)
-            if translation is None or translation == item.text:
-                continue
-            encoded = translation.encode("utf-16-le")
-            new_offset = len(us_bytes)
-            us_bytes += _write_compressed(len(encoded) + 1) + encoded + b"\0"
-            remap[item.offset] = new_offset
-        if not remap:
+            for index, operand in enumerate(item.operands):
+                context = item.contexts[index] if index < len(item.contexts) else ""
+                translation = _context_translation(
+                    item.text, context, context_replacements
+                )
+                if translation is None:
+                    translation = replacements.get(item.text)
+                if translation is None or translation == item.text:
+                    continue
+                new_offset = appended.get(translation)
+                if new_offset is None:
+                    encoded = translation.encode("utf-16-le")
+                    new_offset = len(us_bytes)
+                    us_bytes += _write_compressed(len(encoded) + 1) + encoded + b"\0"
+                    appended[translation] = new_offset
+                operand_remap[operand] = new_offset
+        if not operand_remap:
             return data
         while len(us_bytes) % 4:
             us_bytes.append(0)
 
         patched = bytearray(data)
-        for item in self.strings:
-            new_offset = remap.get(item.offset)
-            if new_offset is None:
-                continue
-            for operand in item.operands:
-                struct.pack_into("<I", patched, operand, 0x70000000 | new_offset)
+        for operand, new_offset in operand_remap.items():
+            struct.pack_into("<I", patched, operand, 0x70000000 | new_offset)
 
         blob = self._rebuild_metadata(us_bytes)
         return self._add_section(bytes(patched), blob)

@@ -1,5 +1,5 @@
 param(
-    [string]$GameDir = "D:\Games\SunlessSkies_t",
+    [string]$GameDir = "D:\Games\SunlessSkies_test",
     [switch]$Install
 )
 

@@ -89,7 +89,7 @@ python tools/status_badge.py --check
 python -m unittest discover -s tests -v
 python tools/verify.py      # потрібен work/source/
 python tools/qa.py          # потрібен work/source/
-python tools/apply.py --game-dir "D:\Games\SunlessSkies_t" --dry-run
+python tools/apply.py --game-dir "D:\Games\SunlessSkies_test" --dry-run
 ```
 
 `verify`/`qa` не звертаються до гри, лише до `work/source/`. `apply --dry-run`

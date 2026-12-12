@@ -13,8 +13,9 @@
 
 1. **Публічний репозиторій не містить англійського тексту гри.** У JSONL лише
    `key`, `hash`, `sig` і `uk`. Ніяких `en`, CSV з текстом гри або логів у git.
-2. **Жива гра `D:\Games\SunlessSkies` — лише читання.** Патчити можна тільки
-   тестову копію `D:\Games\SunlessSkies_t`. Ніколи не патчити живу гру.
+2. **Жива гра `D:\Games\SunlessSkies` — лише читання, її не чіпати.** Патчити
+   можна тільки тестову копію `D:\Games\SunlessSkies_test`. Оригінальна
+   англійська копія для звірки — `D:\Games\SunlessSkies_original` (read-only).
 3. **Не запускати гру, не чіпати сейви, не мігрувати старі сейви.**
 4. **Не екстрагувати з патченої копії.** Джерело — чиста гра; інакше хеші
    знищуються.
@@ -52,7 +53,7 @@ python tools/status_badge.py --check
 python -m unittest discover -s tests -v
 python tools/verify.py
 python tools/qa.py
-python tools/apply.py --game-dir "D:\Games\SunlessSkies_t" --dry-run
+python tools/apply.py --game-dir "D:\Games\SunlessSkies_test" --dry-run
 ```
 
 Runtime-перевірка:
