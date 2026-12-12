@@ -775,11 +775,11 @@
 {"key":"code:d94cb34b278e9dbd","hash":"d94cb34b278e9dbdb714a51a767340e270ba1f0ed558a061898cd120edc4e099","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:4d6187d204fd6fe4","hash":"4d6187d204fd6fe41d08b623003a1309c7e34e7d0bf8d24d707a09110d11e274","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:8e88fbdbf3a6a173","hash":"8e88fbdbf3a6a1733a7a469a102b6a0cc159045a19d04f2cf25b91f4840f1033","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:54aa9f7df3de3a47","hash":"54aa9f7df3de3a4763ac3888327f720bc3b497d84aac4ff9947864b9d9ea5234","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:5382776cd51dcb7e","hash":"5382776cd51dcb7e409199ef4e963141183c609dfc0dbece79a633be56efc02c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:910e6dadb3c51a9b","hash":"910e6dadb3c51a9b60ac9b6a2f1f1e75b8638d907d6a709fb0aa4819046811de","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:a6548c898b826485","hash":"a6548c898b82648579c29b7d19eab21e0bd69968a48eb47d2fbbd23709980235","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:612a2d03fcae41b8","hash":"612a2d03fcae41b8930fd414ac806fa75e2765dcdd9f09539d3f0f87302f29b9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
+{"key":"code:54aa9f7df3de3a47","hash":"54aa9f7df3de3a4763ac3888327f720bc3b497d84aac4ff9947864b9d9ea5234","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"старший офіцер"}
+{"key":"code:5382776cd51dcb7e","hash":"5382776cd51dcb7e409199ef4e963141183c609dfc0dbece79a633be56efc02c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"інтендант"}
+{"key":"code:910e6dadb3c51a9b","hash":"910e6dadb3c51a9b60ac9b6a2f1f1e75b8638d907d6a709fb0aa4819046811de","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"сигналіст"}
+{"key":"code:a6548c898b826485","hash":"a6548c898b82648579c29b7d19eab21e0bd69968a48eb47d2fbbd23709980235","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"головний інженер"}
+{"key":"code:612a2d03fcae41b8","hash":"612a2d03fcae41b8930fd414ac806fa75e2765dcdd9f09539d3f0f87302f29b9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"талісман"}
 {"key":"code:69aa64756ee4a1cf","hash":"69aa64756ee4a1cfa19adddd7478a459ca2412e04db50bf71e5ceb732b80adc5","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:009cb7d2a1c7af7d","hash":"009cb7d2a1c7af7d1a9a52be7dcee8783cdd713786b51032daaf0414462e80e9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Рівень: {0}\nДосвід: {1}"}
 {"key":"code:8481a6626d06c428","hash":"8481a6626d06c428a38ce9e2f897022536bebad53beccc6ac1ec1a262d46c331","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"\n\nВітаємо! Ваш капітан досяг 20-го рівня й більше не може здобувати нові грані. Та ви й надалі можете підвищувати його здібності, витрачаючи досвід на екрані граней."}

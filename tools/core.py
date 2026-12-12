@@ -1432,11 +1432,11 @@ CODE_PROTECTED_ALLOW = frozenset({"Keyboard/Mouse", "On/Off", "Yes/No"})
 # Rewired maps or transform lookups. Translating them breaks game logic.
 CODE_LOGIC_STRINGS = frozenset({
     "Affiliation", "Albion", "Background", "Blue Kingdom", "Chart",
-    "Chief Engineer", "Default", "Done", "Dropdown List", "Eleutheria",
-    "Facets", "First Officer", "Fog", "Hard Surface", "Heirloom",
-    "Hierloom", "Icon", "Luck", "Martyr-King's", "Mascot",
-    "Medium Surface", "Platform", "Prospect Opportunities", "Quartermaster",
-    "Reuse", "Signaller", "Smuggling", "Soft Surface", "The Blue Kingdom",
+    "Default", "Done", "Dropdown List", "Eleutheria",
+    "Facets", "Fog", "Hard Surface", "Heirloom",
+    "Hierloom", "Icon", "Luck", "Martyr-King's",
+    "Medium Surface", "Platform", "Prospect Opportunities",
+    "Reuse", "Smuggling", "Soft Surface", "The Blue Kingdom",
     "The Martyr-King's Cup", "The Truth", "UI", "Version", "clay",
 })
 
