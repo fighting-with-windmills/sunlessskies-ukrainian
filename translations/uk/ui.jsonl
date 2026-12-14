@@ -346,7 +346,7 @@
 {"key":"ui:TextMeshProUGUI#44301.m_text","hash":"7ad380993f6c499663dc380dc8eac78eb380278c3a697cf5e0c614f95bae360d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"межу досягнуто"}
 {"key":"ui:TextMeshProUGUI#44306.m_text","hash":"00e1de415b86489581bbb42ec9c1afe7729427cf67cbbe098368cd795e2becdd","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Уміння обманювати й ухилятися."}
 {"key":"ui:Text#44311.m_Text","hash":"707eab0c23ecbf6e5382ba61a346bc76aefee81303280fc0e08e59df18afbf8a","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"кнопка"}
-{"key":"ui:TextMeshProUGUI#44317.m_text","hash":"d239e007d0a5cc2dc6d58a5c6fdd010a45c51062b8109e7dc3af3b78ca282ab2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Крицю поліпшено!"}
+{"key":"ui:TextMeshProUGUI#44317.m_text","hash":"d239e007d0a5cc2dc6d58a5c6fdd010a45c51062b8109e7dc3af3b78ca282ab2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Криці поліпшено!"}
 {"key":"ui:Text#44321.m_Text","hash":"0e66373f45dcf3dd656151e519f7ee5e3d558d9c22cb87df339bbdd2b6c6a3c1","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"позначка"}
 {"key":"ui:TextMeshProUGUI#44322.m_text","hash":"3e5b90ae053ff3e7cd9b364f1ef4fc425d453150904d7d515198a6fb1b6a5be6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"мапа"}
 {"key":"ui:TextMeshProUGUI#44323.m_text","hash":"3e5b90ae053ff3e7cd9b364f1ef4fc425d453150904d7d515198a6fb1b6a5be6","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"мапа"}
@@ -432,7 +432,7 @@
 {"key":"ui:TextMeshProUGUI#44962.m_text","hash":"7765e9f78416ccb3ad8ccf4d8e53b35f18e05ca529ed01e775cfb5a6ebf447e9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"недостатньо досвіду"}
 {"key":"ui:TextMeshProUGUI#45019.m_text","hash":"c2fda28ba168ab90b084da7d68595c7927bd3cf79296bab5a78fe5ebb1f90a0a","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"перемкнути\nлегенду"}
 {"key":"ui:TextMeshProUGUI#45020.m_text","hash":"ae1aceae2bd2b9efcfa80882f149b23b02191f4e0ce08193465fa426d807d4f2","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"варіант А"}
-{"key":"ui:TextMeshProUGUI#45022.m_text","hash":"bd223c81de7e86da43eee0f9abf0b2b87e7a9b0ad3b6e215ee55e68d49b31ba9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"криця"}
+{"key":"ui:TextMeshProUGUI#45022.m_text","hash":"bd223c81de7e86da43eee0f9abf0b2b87e7a9b0ad3b6e215ee55e68d49b31ba9","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"криці"}
 {"key":"ui:TextMeshProUGUI#45028.m_text","hash":"d029f87e3d80f8fd9b1be67c7426b4cc1ff47b4a9d0a8461c826a59d8c5eb6cd","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"приклад"}
 {"key":"ui:TextMeshProUGUI#45033.m_text","hash":"fafa4077da88bb243b30e6882083cb7b78f286095c0e4a3c8a64e9da53cfce98","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"ім’я та зовнішність"}
 {"key":"ui:TextMeshProUGUI#45034.m_text","hash":"7974bb84b85543d79313610b28c5c5857c20a0aaa0d918c3770346023e716337","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"круїз-контроль"}
