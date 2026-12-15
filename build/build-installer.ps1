@@ -146,6 +146,18 @@ New-Item -ItemType Directory -Path $app -Force | Out-Null
 Copy-Item -Path (Join-Path $RepoRoot "installer") -Destination $app -Recurse
 Copy-Item -Path (Join-Path $RepoRoot "tools") -Destination $app -Recurse
 Copy-Item -Path (Join-Path $RepoRoot "translations") -Destination $app -Recurse
+
+# The patcher reads canonical names from docs/names.tsv for chart region
+# literals (Albion/Eleutheria/Blue Kingdom). Keep it in the installed app so
+# packaged builds do not silently fall back to English names.
+$namesSource = Join-Path $RepoRoot "docs\names.tsv"
+if (-not (Test-Path $namesSource)) {
+    throw "docs/names.tsv not found; the installer needs it for chart region names."
+}
+$appDocs = Join-Path $app "docs"
+New-Item -ItemType Directory -Path $appDocs -Force | Out-Null
+Copy-Item -Path $namesSource -Destination $appDocs
+
 $videoSource = Join-Path $RepoRoot "video"
 if (Test-Path $videoSource) {
     Copy-Item -Path $videoSource -Destination $app -Recurse
