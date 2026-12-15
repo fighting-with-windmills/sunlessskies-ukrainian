@@ -125,7 +125,7 @@ jobs:
           if (-not (Test-Path $namesPath)) {
             throw "docs/names.tsv is missing from the packaged app"
           }
-          & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); from tools import core; names = core.canon_name_map(); assert all(k in names for k in ('Albion', 'Eleutheria', 'Blue Kingdom')), names; print('chart region names OK')"
+          & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); from tools import core; r = core.code_context_replacements(); assert all((lit, core.CHART_REGION_CONTEXT) in r for lit in ('Albion', 'Eleutheria', 'Blue Kingdom')), r; print('chart region names OK')"
           if ($LASTEXITCODE -ne 0) { throw "The packaged app cannot load chart region names" }
 
           & "$root\runtime\python.exe" "$root\app\installer\install.py" --help | Out-Null
