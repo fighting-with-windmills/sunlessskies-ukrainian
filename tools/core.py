@@ -607,6 +607,17 @@ CHART_REGION_ALIASES = {
     "Blue Kingdom": "The Blue Kingdom",
 }
 
+# ``BazaarPresenter.Initialize`` builds the refresh notice from several
+# fragments.  The same "prospects" literal is also a data-repository slug, so
+# translating it globally would break loading; override it only here.
+BAZAAR_REFRESH_CONTEXT = "BazaarPresenter.Initialize"
+BAZAAR_REFRESH_REPLACEMENTS = {
+    "New ": "нові ",
+    "prospects": "перспективи",
+    "bargains": "оказії",
+    " available in ": " будуть доступні за ",
+}
+
 # English indefinite articles are wrong before Ukrainian quality names
 # ("a лопата").  These literals are only used by QualityQuantityExtensions,
 # so replace them with empty strings in that method.
@@ -644,6 +655,8 @@ def code_context_replacements(
             continue
         for context in CHART_REGION_CONTEXTS:
             replacements[(literal, context)] = translated
+    for literal, translated in BAZAAR_REFRESH_REPLACEMENTS.items():
+        replacements[(literal, BAZAAR_REFRESH_CONTEXT)] = translated
     return replacements
 
 
@@ -1824,6 +1837,105 @@ def patch_font_fallbacks(env: Any, resfile: Any) -> dict[str, Any]:
     }
 
 
+LOADING_SPRITE_NAME = "loading text"
+LOADING_TITLE = "ЗАВАНТАЖЕННЯ"
+LOADING_FONT_NAME = "EBGaramond-SemiBold"
+LOADING_TITLE_COLOR = (228, 223, 203, 255)
+LOADING_TITLE_SIZE = 40
+
+
+def patch_loading_title(env: Any) -> dict[str, Any]:
+    """Replace the baked ``LOADING`` word in its sprite atlas.
+
+    The loading screen title is an image, not a TMP label.  Re-render the word
+    in the game's own EB Garamond font and paste it back into the same atlas
+    rectangle, leaving the animated dots untouched.
+    """
+    import tempfile
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    report: dict[str, Any] = {
+        "applied": 0,
+        "invalid": [],
+        "stale": [],
+        "sprite": None,
+    }
+    sprite_obj = None
+    font_data: bytes | None = None
+    for obj in env.objects:
+        if Path(getattr(obj.assets_file, "name", "")).name != RESOURCES_ASSET:
+            continue
+        if obj.type.name == "Sprite":
+            data = obj.read()
+            if data.m_Name == LOADING_SPRITE_NAME:
+                sprite_obj = obj
+        elif obj.type.name == "Font":
+            data = obj.read()
+            if data.m_Name == LOADING_FONT_NAME and data.m_FontData:
+                font_data = bytes(data.m_FontData)
+    if sprite_obj is None or not font_data:
+        report["missing"] = [
+            name
+            for name, found in (
+                (LOADING_SPRITE_NAME, sprite_obj is not None),
+                (LOADING_FONT_NAME, bool(font_data)),
+            )
+            if not found
+        ]
+        return report
+
+    sprite = sprite_obj.read()
+    texture = sprite.m_RD.texture.read()
+    atlas = texture.image.convert("RGBA")
+    rect = sprite.m_RD.textureRect
+    width = int(round(rect.width))
+    height = int(round(rect.height))
+    x = int(round(rect.x))
+    y = atlas.height - int(round(rect.y + rect.height))
+    if width <= 0 or height <= 0 or x < 0 or y < 0:
+        report["invalid"].append("loading sprite has an invalid atlas rectangle")
+        return report
+
+    font_path: Path | None = None
+    with tempfile.NamedTemporaryFile(suffix=".ttf", delete=False) as handle:
+        handle.write(font_data)
+        font_path = Path(handle.name)
+    try:
+        font = ImageFont.truetype(str(font_path), LOADING_TITLE_SIZE)
+        bbox = font.getbbox(LOADING_TITLE)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        canvas_width = max(width, text_width + 8)
+        text_image = Image.new("RGBA", (canvas_width, height), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(text_image)
+        draw.text(
+            (
+                (canvas_width - text_width) / 2 - bbox[0],
+                (height - text_height) / 2 - bbox[1],
+            ),
+            LOADING_TITLE,
+            font=font,
+            fill=LOADING_TITLE_COLOR,
+        )
+        if canvas_width != width:
+            text_image = text_image.resize((width, height), Image.LANCZOS)
+        atlas.paste((0, 0, 0, 0), (x, y, x + width, y + height))
+        atlas.alpha_composite(text_image, (x, y))
+        texture.image = atlas
+        texture.save()
+    finally:
+        if font_path is not None:
+            font_path.unlink(missing_ok=True)
+
+    report.update(
+        applied=1,
+        sprite=LOADING_SPRITE_NAME,
+        text=LOADING_TITLE,
+    )
+    return report
+
+
 # ---------------------------------------------------------------------------
 # Whole-file patching
 
@@ -1929,6 +2041,8 @@ def patch_assets(
         seen_keys.update(asset_report.pop("seen"))
         reports["assets"] = asset_report
         reports["_unused_translation_keys"] = sorted(set(translations) - seen_keys)
+        loading_report = patch_loading_title(env)
+        reports["loading"] = loading_report
         font_report = (
             patch_font_fallbacks(env, resfile)
             if font_fallbacks
@@ -1941,6 +2055,7 @@ def patch_assets(
                 or ui_report["applied"]
                 or scenedata_report["applied"]
                 or asset_report["applied"]
+                or loading_report["applied"]
                 or font_report["changes"]
             )
             else None

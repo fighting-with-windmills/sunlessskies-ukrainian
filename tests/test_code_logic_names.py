@@ -138,5 +138,31 @@ class QualityArticleContextTests(unittest.TestCase):
         )
 
 
+class BazaarRefreshContextTests(unittest.TestCase):
+    def test_refresh_fragments_are_translated_only_in_bazaar_presenter(self) -> None:
+        replacements = core.code_context_replacements({})
+        context = "BazaarPresenter.Initialize"
+        self.assertEqual(
+            managed._context_translation("New ", context, replacements), "нові "
+        )
+        self.assertEqual(
+            managed._context_translation("prospects", context, replacements),
+            "перспективи",
+        )
+        self.assertEqual(
+            managed._context_translation("bargains", context, replacements),
+            "оказії",
+        )
+        self.assertEqual(
+            managed._context_translation(" available in ", context, replacements),
+            " будуть доступні за ",
+        )
+        self.assertIsNone(
+            managed._context_translation(
+                "prospects", "ProspectRepository.get_Slug", replacements
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
