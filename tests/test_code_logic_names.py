@@ -114,5 +114,29 @@ class ChartRegionContextTests(unittest.TestCase):
         )
 
 
+class QualityArticleContextTests(unittest.TestCase):
+    def test_indefinite_articles_are_empty_in_quantity_text(self) -> None:
+        replacements = core.code_empty_replacements()
+        context = "QualityQuantityExtensions.GetIndefiniteArticle"
+        self.assertEqual(replacements[("a ", context)], "")
+        self.assertEqual(replacements[("an ", context)], "")
+        self.assertEqual(
+            managed._context_translation("a ", context, replacements), ""
+        )
+        self.assertEqual(
+            managed._context_translation("an ", context, replacements), ""
+        )
+
+    def test_article_replacement_does_not_touch_other_methods(self) -> None:
+        replacements = core.code_empty_replacements()
+        self.assertIsNone(
+            managed._context_translation(
+                "a ",
+                "QualityQuantityExtensions.HasIndefiniteArticle",
+                replacements,
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

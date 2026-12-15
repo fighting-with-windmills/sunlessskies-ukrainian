@@ -163,7 +163,10 @@ def main(argv: list[str] | None = None) -> int:
         en = src["en"]
         stats["translated"] += 1
 
-        duplicates[(db, en)][uk].add(key)
+        # Empty source fields exist for explicit overrides such as
+        # Quality.PluralName; they are not duplicates of one another.
+        if en.strip():
+            duplicates[(db, en)][uk].add(key)
 
         # 1. identifiers must stay English
         if db == "code" and core.is_protected_code_string(en):

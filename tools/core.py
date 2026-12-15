@@ -286,14 +286,19 @@ def walk_translatable(
     for field, field_type in st.SCHEMAS[type_name]:
         value = obj.get(field)
         if value is None:
-            continue
+            if field_type == "str" and _allow_empty_translatable(type_name, field, obj):
+                value = ""
+            else:
+                continue
         if field_type == "str" and field in st.TRANSLATABLE_FIELDS:
             # Deck names are logic keys, not display text. EventRepository
             # selects autofire root events with `x.Deck.Name == "Always"`;
             # translating that name silently disables every Always-deck event.
             if (type_name, field) in DATA_LOGIC_PATHS:
                 continue
-            if isinstance(value, str) and value.strip():
+            if isinstance(value, str) and (
+                value.strip() or _allow_empty_translatable(type_name, field, obj)
+            ):
                 key = f"{db}:" + ".".join(here + [field])
                 callback(obj, field, key, value)
         elif field_type.startswith("obj:"):
@@ -475,7 +480,7 @@ def iter_entries(text_assets: Mapping[str, bytes]) -> Iterator[dict[str, Any]]:
         items = parse_db(text_assets[db], db)
         for item in items:
             def callback(obj: MutableMapping[str, Any], field: str, key: str, source: str) -> None:
-                if not _has_letters(source):
+                if not _has_letters(source) and field != "PluralName":
                     return
                 if field == "Tag" and source not in UI_QUALITY_TAGS:
                     return
@@ -601,6 +606,20 @@ CHART_REGION_ALIASES = {
     "Eleutheria": "Eleutheria",
     "Blue Kingdom": "The Blue Kingdom",
 }
+
+# English indefinite articles are wrong before Ukrainian quality names
+# ("a лопата").  These literals are only used by QualityQuantityExtensions,
+# so replace them with empty strings in that method.
+QUALITY_ARTICLE_CONTEXT = "QualityQuantityExtensions.GetIndefiniteArticle"
+CODE_EMPTY_CONTEXTS = {
+    ("a ", QUALITY_ARTICLE_CONTEXT): "",
+    ("an ", QUALITY_ARTICLE_CONTEXT): "",
+}
+
+
+def code_empty_replacements() -> dict[tuple[str, str], str]:
+    """Return context-specific literals that must become empty strings."""
+    return dict(CODE_EMPTY_CONTEXTS)
 
 
 def code_context_replacements(
@@ -1317,6 +1336,9 @@ SCENE_DISCOVERY_TYPE = (
     "SceneBehaviourScripts.DiscoveryBehaviour"
 )
 SCENE_DISCOVERY_FIELDS = ("LandmarkName", "LandmarkDescription", "InteractVerb")
+# PortBehaviour stores the bazaar intro in the level scene, not in the text
+# databases. ``BazaarController`` appends its own translated copy to it.
+SCENE_PORT_FIELDS = ("BazaarTitle", "BazaarCopyText")
 
 
 def find_scene_files(game_dir: Path | str) -> list[Path]:
@@ -1354,7 +1376,7 @@ def _iter_scene_objects(env: Any):
             tree = obj.read_typetree()
         except Exception:
             continue
-        for name in SCENE_DISCOVERY_FIELDS:
+        for name in SCENE_DISCOVERY_FIELDS + SCENE_PORT_FIELDS:
             text = tree.get(name)
             if isinstance(text, str) and _has_letters(text):
                 yield obj, type_name, name, text
@@ -1540,6 +1562,25 @@ DATA_LOGIC_PATHS = frozenset({
     ("Deck", "Name"),
 })
 
+# Normally empty source strings are skipped.  ``Quality.PluralName`` is an
+# exception: English often relies on its inflector fallback, while Ukrainian
+# needs an explicit plural form for Quality.Pluralize().
+EMPTY_TRANSLATABLE_PATHS = frozenset({
+    ("Quality", "PluralName"),
+})
+
+
+def _allow_empty_translatable(
+    type_name: str, field: str, obj: Mapping[str, Any]
+) -> bool:
+    if (type_name, field) not in EMPTY_TRANSLATABLE_PATHS:
+        return False
+    if type_name == "Quality" and field == "PluralName":
+        # Nature.Thing with a real name: quantity text can pluralise it.
+        # Empty-name placeholders have nothing useful to pluralise.
+        return obj.get("Nature") == 2 and bool((obj.get("Name") or "").strip())
+    return True
+
 # Unity animator parameter names. They are hashed by name at runtime, so
 # translating them silently breaks animations (the tooltip "Visible" parameter
 # is one example). Never translate these literals.
@@ -1620,6 +1661,7 @@ def apply_code_translations(
     }
     replacements: dict[str, str] = {}
     context_replacements = code_context_replacements(translations)
+    context_replacements.update(code_empty_replacements())
     for item in assembly.strings:
         key = code_key(item.text)
         report["seen"].add(key)
