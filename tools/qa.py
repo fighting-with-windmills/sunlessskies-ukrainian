@@ -168,15 +168,17 @@ def main(argv: list[str] | None = None) -> int:
         if en.strip():
             duplicates[(db, en)][uk].add(key)
 
-        # 1. identifiers must stay English
-        if db == "code" and core.is_protected_code_string(en):
+        # 1. identifiers and logger output must stay English
+        if db == "code" and (
+            core.is_protected_code_string(en) or core.is_protected_code_key(key)
+        ):
             errors.append(
                 {
                     "kind": "protected",
                     "key": key,
                     "en": en,
                     "uk": uk,
-                    "message": "scene name / asset path must not be translated",
+                    "message": "scene name / asset path / logger message must not be translated",
                 }
             )
         elif db == "code" and IDENTIFIER_CTX.search(src.get("ctx") or ""):

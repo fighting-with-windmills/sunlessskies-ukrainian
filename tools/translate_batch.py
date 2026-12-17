@@ -225,7 +225,9 @@ def make_units(
         en = row.get("en", "")
         if not en.strip():
             continue
-        if db == core.CODE_DB and core.is_protected_code_string(en):
+        if db == core.CODE_DB and (
+            core.is_protected_code_string(en) or core.is_protected_code_key(key)
+        ):
             continue
         group_key = en if dedupe else key
         unit = units.get(group_key)

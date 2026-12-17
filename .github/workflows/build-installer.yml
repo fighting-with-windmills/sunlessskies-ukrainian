@@ -120,13 +120,15 @@ jobs:
           & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); import UnityPy, TypeTreeGeneratorAPI; from tools import core; print('tools OK')"
           if ($LASTEXITCODE -ne 0) { throw "The bundled runtime cannot import its dependencies" }
 
-          # Chart region names are read from docs/names.tsv at patch time.
-          $namesPath = Join-Path $root "app\docs\names.tsv"
-          if (-not (Test-Path $namesPath)) {
-            throw "docs/names.tsv is missing from the packaged app"
+          # Patch-time policies are read from docs/ at runtime.
+          foreach ($docName in @("names.tsv", "code-logger-keys.txt")) {
+            $docPath = Join-Path $root "app\docs\$docName"
+            if (-not (Test-Path $docPath)) {
+              throw "docs/$docName is missing from the packaged app"
+            }
           }
-          & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); from tools import core; r = core.code_context_replacements(); assert all((lit, core.CHART_REGION_CONTEXT) in r for lit in ('Albion', 'Eleutheria', 'Blue Kingdom')), r; print('chart region names OK')"
-          if ($LASTEXITCODE -ne 0) { throw "The packaged app cannot load chart region names" }
+          & "$root\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$root\app'); from tools import core; assert core.logger_code_keys(), 'logger keys missing'; r = core.code_context_replacements(); assert all((lit, core.CHART_REGION_CONTEXT) in r for lit in ('Albion', 'Eleutheria', 'Blue Kingdom')), r; print('patch policies OK')"
+          if ($LASTEXITCODE -ne 0) { throw "The packaged app cannot load patch policies" }
 
           & "$root\runtime\python.exe" "$root\app\installer\install.py" --help | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "install.py --help failed" }

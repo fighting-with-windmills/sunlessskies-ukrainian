@@ -14,6 +14,7 @@ import struct
 import sys
 from collections import Counter, OrderedDict
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, MutableMapping, Sequence
 
@@ -1621,6 +1622,26 @@ def is_protected_code_context(ctx: str | None) -> bool:
     return bool(ctx and CODE_PROTECTED_CTX_RE.search(ctx))
 
 
+CODE_LOGGER_KEYS_PATH = ROOT_DIR / "docs" / "code-logger-keys.txt"
+
+
+@lru_cache(maxsize=1)
+def logger_code_keys() -> frozenset[str]:
+    """Return code keys that belong to logger/debug output and stay English."""
+    path = CODE_LOGGER_KEYS_PATH
+    if not path.is_file():
+        return frozenset()
+    return frozenset(
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    )
+
+
+def is_protected_code_key(key: str | None) -> bool:
+    return bool(key and key in logger_code_keys())
+
+
 def find_managed_dll(game_dir: Path | str) -> Path:
     return find_managed_dir(game_dir) / MANAGED_DLL
 
@@ -1678,6 +1699,9 @@ def apply_code_translations(
     for item in assembly.strings:
         key = code_key(item.text)
         report["seen"].add(key)
+        if is_protected_code_key(key):
+            report["skipped"] += 1
+            continue
         entry = translations.get(key)
         if entry is None:
             report["missing"] += 1
