@@ -1236,7 +1236,7 @@
 {"key":"code:d7b91abeecbe0d28","hash":"d7b91abeecbe0d281624e6296b8b6d8239df961892a37995d8f367ddb9fc77bb","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:c84d4e7c46147b95","hash":"c84d4e7c46147b958714854eed70725e1c7064138707130ec97309b9b3f020b0","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:d982ff2e5211ade1","hash":"d982ff2e5211ade1f3a0b15bdbe245d9a8dc6f23734e9e9da9b32bda6fa790cd","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
-{"key":"code:7e2ccf138d0f746e","hash":"7e2ccf138d0f746eb16af0f309f93c5d9fdac80b407ddb0ba2b99d9eab9b38c3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Наявні DLC:\n"}
+{"key":"code:7e2ccf138d0f746e","hash":"7e2ccf138d0f746eb16af0f309f93c5d9fdac80b407ddb0ba2b99d9eab9b38c3","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:183b028217215e12","hash":"183b028217215e12278669aaddd4f8be3d3b7ca761c74c5cfa38e29e22f8b52c","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":""}
 {"key":"code:f62cb9b116ec107a","hash":"f62cb9b116ec107a441ae02431804b16d7a11a047af1cc57e76ae50badf9757d","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"У CharacterService немає CurrentCharacter."}
 {"key":"code:c815d693f78228bc","hash":"c815d693f78228bc031b957d228ea39c930274eeda43c6abc4fa22581d524b46","sig":{"kind":"text","tags":[],"placeholders":[]},"uk":"Ви не можете змінювати спорядження, доки не пришвартувалися."}
